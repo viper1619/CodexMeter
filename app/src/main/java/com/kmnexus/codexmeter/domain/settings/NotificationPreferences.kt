@@ -33,7 +33,8 @@ data class NotificationPreferences(
         windowId: QuotaWindowId,
     ): Boolean =
         accountQuotaAlertSettings[AccountQuotaAlertKey(providerId, localAccountId, windowId)]
-            ?: (windowId == DEFAULT_ACCOUNT_QUOTA_ALERT_WINDOW_ID)
+            ?: (windowId == DEFAULT_ACCOUNT_QUOTA_ALERT_WINDOW_ID || windowId.value == "weekly" ||
+                providerId.value == "antigravity")
 
     fun withAccountQuotaAlertEnabled(
         providerId: ProviderId,

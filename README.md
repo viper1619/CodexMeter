@@ -1,3 +1,9 @@
+# CodexMeter for Wear OS
+
+This fork pairs an Android phone with a Wear OS watch for Codex and Google Antigravity quota monitoring. For installation, Windows pairing, security and build instructions, see the [Wear OS guide](WEAR.md).
+
+## Original upstream project
+
 <p align="center">
   <img src="assets/brand/codexmeter-logo.png" alt="CodexMeter logo" width="520">
 </p>

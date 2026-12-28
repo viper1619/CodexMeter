@@ -4,7 +4,7 @@ import android.content.Intent
 import android.net.Uri
 
 internal object SettingsRepositoryLinkTarget {
-    private const val REPOSITORY_URL = "https://github.com/KyoMio/CodexMeter"
+    private const val REPOSITORY_URL = "https://github.com/viper1619/CodexMeter"
 
     fun openIntent(): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(REPOSITORY_URL))
 }

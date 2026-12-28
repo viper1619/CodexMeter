@@ -19,6 +19,16 @@ class CodexUsageMapperTest {
     private val mapper = CodexUsageMapper()
 
     @Test
+    fun weeklyOnlyAccountDoesNotShowFiveHourQuota() {
+        val quota = CodexRateLimitDto(primaryWindow = CodexWindowDto(3, 1799102561, 604800))
+        val snapshot = mapper.map(CodexUsageResponseDto(rateLimit = quota), LocalAccountId("local"),
+            null, Instant.EPOCH, QuotaSnapshotSource.ManualRefresh)
+        val active = snapshot.windows.single { it.remainingPercent != null }
+        assertEquals("weekly", active.windowId.value)
+        assertEquals(97, active.remainingPercent)
+    }
+
+    @Test
     fun `maps primary to five hour and secondary to weekly`() {
         val fetchedAt = Instant.parse("2026-05-23T10:00:00Z")
         val snapshot = mapper.map(

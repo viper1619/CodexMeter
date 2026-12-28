@@ -77,8 +77,8 @@ class GitHubReleaseAppUpdateChecker(
     )
 
     private companion object {
-        const val DEFAULT_LATEST_RELEASE_API_URL = "https://api.github.com/repos/KyoMio/CodexMeter/releases/latest"
-        const val DEFAULT_RELEASES_PAGE_URL = "https://github.com/KyoMio/CodexMeter/releases"
+        const val DEFAULT_LATEST_RELEASE_API_URL = "https://api.github.com/repos/viper1619/CodexMeter/releases/latest"
+        const val DEFAULT_RELEASES_PAGE_URL = "https://github.com/viper1619/CodexMeter/releases"
         const val HTTP_NOT_FOUND = 404
         val HTTP_SUCCESS_RANGE = 200..299
         const val APK_SUFFIX = ".apk"

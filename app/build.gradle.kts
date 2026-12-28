@@ -17,7 +17,8 @@ fun gitOutput(vararg args: String): String =
     try {
         ProcessBuilder(listOf("git", *args))
             .directory(rootDir)
-            .redirectErrorStream(true)
+            .apply { environment().remove("GIT_CONFIG_COUNT") }
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
             .start()
             .inputStream.bufferedReader()
             .use { it.readText() }
@@ -40,30 +41,13 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.kmnexus.codexmeter"
+        applicationId = "dev.viper.codexmeter"
         minSdk = 31
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Antigravity OAuth client secret. Extracted from the official Antigravity
-        // installed-app client — non-confidential per Google's installed-app model,
-        // but kept out of source so it never lands in the public repo. CI injects it
-        // via env; local builds fall back to local.properties (gitignored).
-        val antigravityOauthClientSecret =
-            System.getenv("ANTIGRAVITY_OAUTH_CLIENT_SECRET")
-                ?: Properties().run {
-                    val propsFile = rootProject.file("local.properties")
-                    if (propsFile.exists()) propsFile.inputStream().use { load(it) }
-                    getProperty("antigravity.oauth.clientSecret")
-                }
-                ?: ""
-        buildConfigField(
-            "String",
-            "ANTIGRAVITY_OAUTH_CLIENT_SECRET",
-            "\"$antigravityOauthClientSecret\"",
-        )
     }
 
     signingConfigs {
@@ -159,6 +143,7 @@ detekt {
 }
 
 dependencies {
+    implementation(project(":shared"))
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

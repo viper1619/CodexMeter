@@ -267,7 +267,7 @@ class ArchitectureGuardrailsTest {
         }
         assertTrue(
             buildString {
-                appendLine("Hard red line (AGENTS.md): single-module Gradle, hand-written AppContainer,")
+                appendLine("Hard red line (AGENTS.md): hand-written AppContainer,")
                 appendLine("OkHttp + kotlinx.serialization only, zero analytics/crash SDKs.")
                 appendLine("Violations:")
                 violations.forEach { appendLine("  - $it") }
@@ -277,7 +277,7 @@ class ArchitectureGuardrailsTest {
     }
 
     @Test
-    fun `settings gradle stays single-module app only`() {
+    fun `settings gradle includes phone shared and watch modules`() {
         val settingsFile = File(repoRoot, "settings.gradle.kts")
         assertTrue("Missing ${settingsFile.path}", settingsFile.isFile)
         val includes = Regex("include\\s*\\(([^)]+)\\)")
@@ -287,8 +287,8 @@ class ArchitectureGuardrailsTest {
             }
             .toList()
         assertTrue(
-            "AGENTS.md requires single-module Gradle (include(\":app\") only), found: $includes",
-            includes == listOf(":app"),
+            "Expected phone, shared and watch modules, found: $includes",
+            includes == listOf(":app", ":shared", ":wear"),
         )
     }
 

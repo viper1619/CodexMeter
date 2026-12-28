@@ -19,4 +19,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CodexMeter"
-include(":app")
+include(":app", ":shared", ":wear")

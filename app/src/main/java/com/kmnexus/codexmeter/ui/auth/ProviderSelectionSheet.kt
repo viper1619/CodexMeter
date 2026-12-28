@@ -102,7 +102,7 @@ fun ProviderSelectionSheet(
 private fun ProviderSheetPanel(
     onProviderSelected: (ProviderId) -> Unit,
 ) {
-    val providers = ProviderRegistry.all
+    val providers = ProviderRegistry.personal
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
     Column(
         modifier = Modifier

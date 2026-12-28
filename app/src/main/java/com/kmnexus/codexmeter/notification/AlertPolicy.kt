@@ -15,6 +15,7 @@ data class AlertThresholds(
     val limit: Int = 0,
     val balanceCaution: Double? = null,
     val balanceWarning: Double? = null,
+    val critical: Int? = null,
 ) {
     init {
         require(caution in 0..100) { "caution threshold must be within 0..100" }
@@ -141,6 +142,7 @@ class AlertPolicy {
         val (threshold, level) = when {
             remainingPercent <= thresholds.limit -> thresholds.limit.toDouble() to AlertLevel.Limit
             remainingPercent <= thresholds.warning -> thresholds.warning.toDouble() to AlertLevel.Warning
+            thresholds.critical != null && remainingPercent <= thresholds.caution -> thresholds.caution.toDouble() to AlertLevel.Caution
             else -> return null
         }
         val key = AlertDedupeKey(
@@ -172,9 +174,12 @@ class AlertPolicy {
         val remainingPercent = window.remainingPercent ?: return null
         val resetAt = window.resetAt ?: return null
         if (usedPercent !in 0..100) return null
+        val critical = thresholds.critical
         val (threshold, level) = when {
+            critical != null && remainingPercent in 1..critical -> critical.toDouble() to AlertLevel.Warning
             remainingPercent <= thresholds.limit -> thresholds.limit.toDouble() to AlertLevel.Limit
             remainingPercent <= thresholds.warning -> thresholds.warning.toDouble() to AlertLevel.Warning
+            thresholds.critical != null && remainingPercent <= thresholds.caution -> thresholds.caution.toDouble() to AlertLevel.Caution
             else -> return null
         }
         val key = AlertDedupeKey(

@@ -9,6 +9,14 @@ import com.kmnexus.codexmeter.data.local.entity.QuotaSnapshotEntity
 
 @Dao
 interface QuotaSnapshotDao {
+    @Query("""
+        SELECT q.* FROM quota_snapshots q JOIN provider_accounts a
+        ON a.local_account_id = q.local_account_id AND a.provider_id = q.provider_id
+        WHERE q.provider_id IN ('codex','antigravity') AND lower(a.status) != 'deleted'
+        AND q.fetched_at = (SELECT max(fetched_at) FROM quota_snapshots WHERE local_account_id = q.local_account_id)
+    """)
+    fun watchAccounts(): kotlinx.coroutines.flow.Flow<List<QuotaSnapshotEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(snapshot: QuotaSnapshotEntity)
 

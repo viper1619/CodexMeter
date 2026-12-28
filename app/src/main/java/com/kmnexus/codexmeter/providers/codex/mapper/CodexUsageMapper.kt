@@ -38,13 +38,14 @@ class CodexUsageMapper {
                 toQuotaWindow(
                     windowId = QuotaWindowId(FIVE_HOUR_WINDOW_ID),
                     titleKey = FIVE_HOUR_TITLE_KEY,
-                    providerWindow = dto.rateLimit?.primaryWindow,
+                    providerWindow = dto.rateLimit?.primaryWindow?.takeUnless { it.limitWindowSeconds == 604800 },
                     decodeFailed = dto.rateLimit?.primaryWindowDecodeFailed == true,
                 ),
                 toQuotaWindow(
                     windowId = QuotaWindowId(WEEKLY_WINDOW_ID),
                     titleKey = WEEKLY_TITLE_KEY,
-                    providerWindow = dto.rateLimit?.secondaryWindow,
+                    providerWindow = dto.rateLimit?.secondaryWindow
+                        ?: dto.rateLimit?.primaryWindow?.takeIf { it.limitWindowSeconds == 604800 },
                     decodeFailed = dto.rateLimit?.secondaryWindowDecodeFailed == true,
                 ),
             ),

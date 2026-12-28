@@ -20,6 +20,7 @@ class CurrentQuotaNotificationPublisher(
     private val alertThresholdsReader: AlertThresholdsReader,
     private val orchestrator: NotificationOrchestrator = NotificationOrchestrator(),
     private val alertPolicy: AlertPolicy = AlertPolicy(),
+    private val providerAlerts: ProviderAlerts? = null,
     private val alertWindowPreferenceReader: QuotaAlertWindowPreferenceReader =
         PrimaryQuotaAlertWindowPreferenceReader,
     private val statusNotificationStateLoader: StatusNotificationStateLoader =
@@ -87,12 +88,15 @@ class CurrentQuotaNotificationPublisher(
         state: CurrentQuotaState,
         options: NotificationRequestOptions,
     ) {
-        val thresholds = alertThresholdsReader.currentThresholds()
+        val provider = state.account?.providerId?.value ?: return
+        val thresholds = providerAlerts?.thresholds(provider) ?: alertThresholdsReader.currentThresholds()
+        val enabled = alertWindowPreferenceReader.enabledWindowIds(state)
+        providerAlerts?.checkResets(state, enabled, notificationSink, clock.instant())
         val convertedState = convertForDisplay(state)
         val alertEvents = alertPolicy.evaluate(
             state = convertedState,
             thresholds = thresholds,
-            enabledWindowIds = alertWindowPreferenceReader.enabledWindowIds(convertedState),
+            enabledWindowIds = enabled,
         ).filterNot { alertStateStore.hasNotified(it.key) }
         if (alertEvents.isEmpty()) return
         val notifiedAt = clock.instant()

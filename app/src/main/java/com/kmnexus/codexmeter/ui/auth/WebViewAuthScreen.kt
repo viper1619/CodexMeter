@@ -108,7 +108,7 @@ fun WebViewAuthScreen(
     onSaved: () -> Unit = onBack,
 ) {
     val providerConfig = remember(config.providerId) { ProviderRegistry.configFor(config.providerId) }
-    val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     var isVerifying by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val verificationFailed = stringResource(R.string.auth_verification_failed)
@@ -181,14 +181,14 @@ fun WebViewAuthScreen(
                     errorMessage = when (failure) {
                         is AuthFlowFailure.Denied ->
                             if (failure.errorCode != null) {
-                                context.getString(R.string.auth_callback_denied, failure.errorCode)
+                                resources.getString(R.string.auth_callback_denied, failure.errorCode)
                             } else {
-                                context.getString(R.string.auth_callback_denied_no_code)
+                                resources.getString(R.string.auth_callback_denied_no_code)
                             }
-                        AuthFlowFailure.StateMismatch -> context.getString(R.string.auth_callback_state_mismatch)
+                        AuthFlowFailure.StateMismatch -> resources.getString(R.string.auth_callback_state_mismatch)
                         is AuthFlowFailure.PageLoadFailed ->
-                            context.getString(R.string.auth_page_load_failed, failure.description)
-                        AuthFlowFailure.ManualCodeInvalid -> context.getString(R.string.auth_manual_code_invalid)
+                            resources.getString(R.string.auth_page_load_failed, failure.description)
+                        AuthFlowFailure.ManualCodeInvalid -> resources.getString(R.string.auth_manual_code_invalid)
                     }
                 },
                 onWebViewReady = { webView ->

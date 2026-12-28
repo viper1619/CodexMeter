@@ -47,7 +47,7 @@ fun ProviderSelectionScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val providers = ProviderRegistry.all
+    val providers = ProviderRegistry.personal
 
     Box(modifier = modifier.fillMaxSize()) {
         CodexMeterBackdrop(modifier = Modifier.fillMaxSize())

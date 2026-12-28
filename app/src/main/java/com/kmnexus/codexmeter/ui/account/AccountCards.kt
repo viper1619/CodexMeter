@@ -43,7 +43,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -309,7 +308,7 @@ internal fun AccountSurfaceCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun PlanCreditsRow(account: AccountItemUi) {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
     val planType = account.planType
     val hasCredits = account.credits !is AccountCreditsUi.Unavailable
     if (planType == null && !hasCredits) return

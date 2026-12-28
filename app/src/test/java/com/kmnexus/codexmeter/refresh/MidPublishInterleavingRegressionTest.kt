@@ -217,6 +217,7 @@ class MidPublishInterleavingRegressionTest {
     }
 
     private class InMemoryQuotaSnapshotDao : QuotaSnapshotDao {
+        override fun watchAccounts() = kotlinx.coroutines.flow.emptyFlow<List<com.kmnexus.codexmeter.data.local.entity.QuotaSnapshotEntity>>()
         private val rows = mutableListOf<com.kmnexus.codexmeter.data.local.entity.QuotaSnapshotEntity>()
 
         override suspend fun insert(snapshot: com.kmnexus.codexmeter.data.local.entity.QuotaSnapshotEntity) {

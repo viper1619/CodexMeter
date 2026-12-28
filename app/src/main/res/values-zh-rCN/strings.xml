@@ -8,7 +8,7 @@
     <string name="tab_settings_content_description">设置标签</string>
     <string name="provider_name_deepseek">DeepSeek</string>
     <string name="provider_name_zai">z.ai</string>
-    <string name="auth_method_api_key">API 密钥</string>
+    <string name="auth_method_api_key">电脑配对码</string>
     <string name="auth_method_cookie">网页登录</string>
     <string name="auth_method_oauth_pkce">OAuth 登录</string>
     <string name="auth_method_oauth">OAuth 登录</string>
@@ -42,8 +42,8 @@
     <string name="auth_submit_code">提交</string>
     <string name="auth_verification_failed">验证失败，请重试。</string>
     <string name="auth_error_unexpected">发生未知错误，请重试。</string>
-    <string name="auth_api_key_hint_format">输入你在 %1$s 控制台获取的 API Key。</string>
-    <string name="auth_api_key_field">API 密钥</string>
+    <string name="auth_api_key_hint_format">在同一无线网络中运行 %1$s 的 Windows 配套程序并粘贴配对码。</string>
+    <string name="auth_api_key_field">电脑配对码</string>
     <string name="auth_action_verify_save">验证并保存</string>
     <string name="auth_toggle_show">显示</string>
     <string name="auth_toggle_hide">隐藏</string>
@@ -396,4 +396,9 @@
     <string name="notification_channel_app_updates_description">有新版本时提醒</string>
     <string name="notification_app_update_title">发现新版本</string>
     <string name="notification_app_update_body_format">新版本 %1$s 可用，点按查看。</string>
+    <string name="meter_critical">紧急</string>
+    <string name="meter_reset_title">额度重置</string>
+    <string name="meter_reset_description">刷新确认新额度周期后通知。</string>
+    <string name="meter_reset_message">%1$s 额度已重置</string>
+    <string name="meter_reset_body">剩余 %1$s</string>
 </resources>

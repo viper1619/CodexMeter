@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +50,7 @@ import java.util.Locale
 internal fun HomeHeroGlassLayer(uiState: HomeUiState) {
     val account = uiState.account ?: return
     val primaryCard = uiState.fiveHourCard ?: uiState.weeklyCard
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
     Box(modifier = Modifier.fillMaxWidth()) {
         QmLiquidGlassSurface(
             modifier = Modifier.fillMaxWidth(),

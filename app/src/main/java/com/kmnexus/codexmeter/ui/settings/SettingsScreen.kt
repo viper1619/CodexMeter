@@ -183,18 +183,6 @@ fun SettingsRoute(
         onAccountErrorsChanged = { enabled ->
             requestPermissionOrEnable(SettingsNotificationPermissionTarget.AccountErrors, enabled)
         },
-        onCautionThresholdChanged = { caution ->
-            viewModel.updateAlertThresholds(caution, uiState.alerts.thresholds.warning)
-        },
-        onWarningThresholdChanged = { warning ->
-            viewModel.updateAlertThresholds(uiState.alerts.thresholds.caution, warning)
-        },
-        onBalanceCautionChanged = { caution ->
-            viewModel.updateBalanceThresholds(caution, uiState.alerts.balanceWarning)
-        },
-        onBalanceWarningChanged = { warning ->
-            viewModel.updateBalanceThresholds(uiState.alerts.balanceCaution, warning)
-        },
         onBackgroundRefreshChanged = viewModel::setBackgroundRefreshEnabled,
         onRefreshIntervalSelected = viewModel::updateRefreshInterval,
         onCurrencyTargetSelected = viewModel::updateCurrencyTarget,
@@ -257,10 +245,6 @@ fun SettingsScreen(
     onPersistentNotificationWindowSelected: (QuotaWindowId) -> Unit = {},
     onStatusNotificationChanged: (Boolean) -> Unit = {},
     onAccountErrorsChanged: (Boolean) -> Unit = {},
-    onCautionThresholdChanged: (Int) -> Unit = {},
-    onWarningThresholdChanged: (Int) -> Unit = {},
-    onBalanceCautionChanged: (Double) -> Unit = {},
-    onBalanceWarningChanged: (Double) -> Unit = {},
     onBackgroundRefreshChanged: (Boolean) -> Unit = {},
     onRefreshIntervalSelected: (SettingsRefreshInterval) -> Unit = {},
     onCurrencyTargetSelected: (String) -> Unit = {},
@@ -306,13 +290,7 @@ fun SettingsScreen(
         SettingsSectionLabel(R.string.settings_group_alerts)
         AlertsCard(
             alerts = uiState.alerts,
-            targetCurrency = uiState.currency.targetCurrency,
             onAccountErrorsChanged = onAccountErrorsChanged,
-            onCautionThresholdChanged = onCautionThresholdChanged,
-            onWarningThresholdChanged = onWarningThresholdChanged,
-            onBalanceCautionChanged = onBalanceCautionChanged,
-            onBalanceWarningChanged = onBalanceWarningChanged,
-            onCurrencyTargetClick = { onChoiceDialogRequested(SettingsChoiceDialog.CurrencyTarget) },
         )
         SettingsSectionLabel(R.string.settings_group_refresh)
         RefreshCard(

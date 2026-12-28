@@ -20,7 +20,7 @@ object ProviderRegistry {
             providerId = ANTIGRAVITY,
             displayName = "Antigravity",
             iconResId = com.kmnexus.codexmeter.R.drawable.ic_brand_antigravity,
-            authKind = ProviderAuthKind.OAuthPkceLogin,
+            authKind = ProviderAuthKind.ApiKeyImport,
             supportsBalance = false,
             supportsRefill = false,
             supportsInviteLimitSnooping = false,
@@ -127,6 +127,8 @@ object ProviderRegistry {
             isDefault = false,
         ),
     )
+
+    val personal = all.filter { it.providerId == CODEX || it.providerId == ANTIGRAVITY }
 
     fun configFor(providerId: ProviderId): ProviderConfig =
         all.first { it.providerId == providerId }

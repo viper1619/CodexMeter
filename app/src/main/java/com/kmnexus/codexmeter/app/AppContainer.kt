@@ -111,7 +111,6 @@ import com.kmnexus.codexmeter.providers.claude.auth.ClaudeSessionImporter
 import com.kmnexus.codexmeter.providers.claude.network.ClaudeUsageClient
 import com.kmnexus.codexmeter.providers.antigravity.AntigravityRefreshProvider
 import com.kmnexus.codexmeter.providers.antigravity.auth.AntigravitySessionImporter
-import com.kmnexus.codexmeter.providers.antigravity.network.AntigravityQuotaClient
 import com.kmnexus.codexmeter.providers.grok.GrokRefreshProvider
 import com.kmnexus.codexmeter.providers.grok.GrokSessionCipher
 import com.kmnexus.codexmeter.providers.grok.GrokBillingFetcher
@@ -224,6 +223,7 @@ class AppContainer private constructor(
                 CodexMeterDatabase::class.java,
                 CodexMeterDatabase.DATABASE_NAME,
             ).build()
+            syncWatch(appContext, database)
             val currentAccountPreferences = CurrentAccountPreferences.create(
                 file = appContext.preferencesDataStoreFile(PREFERENCES_FILE_NAME),
             )
@@ -363,20 +363,9 @@ class AppContainer private constructor(
                 payloadCipher = payloadCipher,
                 clock = clock,
             )
-            val antigravityQuotaClient = AntigravityQuotaClient(httpClient)
-            val antigravityTokenClient = OAuthTokenClient(
-                httpClient = httpClient,
-                tokenEndpoint = "https://oauth2.googleapis.com/token",
-                clientId = "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com",
-                clientSecret = BuildConfig.ANTIGRAVITY_OAUTH_CLIENT_SECRET,
-                diagnosticsPrefix = "antigravity_oauth",
-            )
             val antigravityRefreshProvider = AntigravityRefreshProvider(
-                client = antigravityQuotaClient,
-                tokenClient = antigravityTokenClient,
                 sessionStore = sessionStore,
                 payloadCipher = payloadCipher,
-                clock = clock,
             )
             val grokSessionCipher = AesGcmGrokSessionCipher(payloadCipher)
             val grokBillingClient = GrokBillingClient(httpClient)
@@ -446,8 +435,6 @@ class AppContainer private constructor(
                 clock = clock,
             )
             val antigravitySessionImporter = AntigravitySessionImporter(
-                tokenClient = antigravityTokenClient,
-                client = antigravityQuotaClient,
                 payloadCipher = payloadCipher,
                 clock = clock,
             )
@@ -493,6 +480,7 @@ class AppContainer private constructor(
                         ),
                         CurrentQuotaNotificationPublisher(
                             notificationSink = AndroidNotificationSink(appContext),
+                            providerAlerts = com.kmnexus.codexmeter.notification.ProviderAlerts(appContext),
                             alertStateStore = RoomNotificationAlertStateStore(database.alertStateDao()),
                             optionsReader = AndroidNotificationRequestOptionsReader(
                                 context = appContext,

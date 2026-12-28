@@ -8,7 +8,7 @@
     <string name="tab_settings_content_description">Settings tab</string>
     <string name="provider_name_deepseek">DeepSeek</string>
     <string name="provider_name_zai">z.ai</string>
-    <string name="auth_method_api_key">API Key</string>
+    <string name="auth_method_api_key">PC pairing code</string>
     <string name="auth_method_cookie">Web Login</string>
     <string name="auth_method_oauth_pkce">OAuth Login</string>
     <string name="auth_method_oauth">OAuth login</string>
@@ -42,8 +42,8 @@
     <string name="auth_submit_code">Submit</string>
     <string name="auth_verification_failed">Verification failed. Please try again.</string>
     <string name="auth_error_unexpected">Unexpected error. Please try again.</string>
-    <string name="auth_api_key_hint_format">Enter your API key from the %1$s console.</string>
-    <string name="auth_api_key_field">API Key</string>
+    <string name="auth_api_key_hint_format">Run the Windows companion for %1$s and paste its pairing code on the same Wi-Fi.</string>
+    <string name="auth_api_key_field">PC pairing code</string>
     <string name="auth_action_verify_save">Verify &amp; Save</string>
     <string name="auth_toggle_show">Show</string>
     <string name="auth_toggle_hide">Hide</string>
@@ -396,4 +396,9 @@
     <string name="notification_channel_app_updates_description">Alerts when a newer version is available</string>
     <string name="notification_app_update_title">Update available</string>
     <string name="notification_app_update_body_format">Version %1$s is available. Tap to view.</string>
+    <string name="meter_critical">Critical</string>
+    <string name="meter_reset_title">Quota resets</string>
+    <string name="meter_reset_description">Notify after a refresh confirms a new allowance period.</string>
+    <string name="meter_reset_message">%1$s quota reset</string>
+    <string name="meter_reset_body">%1$s remaining</string>
 </resources>

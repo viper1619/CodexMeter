@@ -98,7 +98,7 @@ class NotificationPreferencesTest {
     }
 
     @Test
-    fun `new account quota alert defaults enable five hour only`() = runTest {
+    fun `new account quota alert defaults enable five hour and weekly`() = runTest {
         val stored = preferences("notification-account-alert-default-test.preferences_pb")
             .notificationPreferences()
 
@@ -109,7 +109,7 @@ class NotificationPreferencesTest {
                 windowId = QuotaWindowId("five_hour"),
             ),
         )
-        assertFalse(
+        assertTrue(
             stored.isQuotaAlertEnabled(
                 providerId = ProviderId("codex"),
                 localAccountId = LocalAccountId("local-1"),
