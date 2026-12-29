@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect CodexMeter",
+        "description": "Enter the private IPv4 address of this Home Assistant host. The integration listens on this address on TCP 38472.",
+        "data": {
+          "host": "Home Assistant LAN IPv4 address"
+        }
+      },
+      "pair": {
+        "title": "Copy the pairing code",
+        "description": "Copy this private code, then select Submit to start listening. In CodexMeter on Android, open Settings → Home Assistant and paste the complete code.\n\n`{code}`"
+      }
+    },
+    "error": {
+      "invalid_address": "Enter a private LAN IPv4 address."
+    },
+    "abort": {
+      "already_configured": "CodexMeter is already configured."
+    }
+  }
+}

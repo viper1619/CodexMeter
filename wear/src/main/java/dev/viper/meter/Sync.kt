@@ -16,7 +16,8 @@ fun Context.readings() = getSharedPreferences("meter", 0).getString(PAYLOAD, "")
 
 fun Context.save(item: DataItem) {
     if (item.uri.path != PATH) return
-    val payload = DataMapItem.fromDataItem(item).dataMap.getString(PAYLOAD) ?: return
+    val map = DataMapItem.fromDataItem(item).dataMap
+    val payload = map.getString(FORECAST_PAYLOAD) ?: map.getString(PAYLOAD) ?: return
     val prefs = getSharedPreferences("meter", 0)
     if (prefs.getString(PAYLOAD, null) == payload) return
     prefs.edit().putString(PAYLOAD, payload).apply()
@@ -40,14 +41,5 @@ fun Context.save(item: DataItem) {
 class Sync : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         events.filter { it.type == DataEvent.TYPE_CHANGED }.forEach { save(it.dataItem) }
-    }
-}
-
-fun duration(ms: Long): String {
-    val minutes = (ms.coerceAtLeast(0) + 59999) / 60000
-    return when {
-        minutes >= 1440 -> "${minutes / 1440}d ${minutes / 60 % 24}h"
-        minutes >= 60 -> "${minutes / 60}h ${minutes % 60}m"
-        else -> "${minutes}m"
     }
 }

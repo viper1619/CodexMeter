@@ -39,6 +39,25 @@ Tap a provider or swipe for its details. Tap again to return. Add the CodexMeter
 
 Configure per-provider percentages and optional reset notifications under Settings → Alerts. Enable notifications and phone-to-watch notification mirroring. Reset alerts require a refresh confirming a new window.
 
+### Usage pace and early warnings
+
+Install both updated APKs over the previous versions. Existing pairings, account sessions and history carry over. Tap **Refresh** at the bottom of the watch dashboard to request a manual refresh of all active phone accounts. The phone needs to be connected to the watch, and Antigravity also needs its Windows companion. The watch reports failures and retains each provider's latest successful result. A recently queried companion may reuse a reading for up to a minute.
+
+The phone dashboard and watch detail pages show how many percentage points of each allowance you spend per hour (five-hour window) or per day (weekly window). A projection assumes you continue at that pace. The app needs three readings with distinct timestamps in the same reset period. It uses up to two hours of history spanning at least 30 minutes for five-hour limits and up to 24 hours spanning at least six hours for weekly limits. An increase in remaining quota starts a new series. Old data and missing reset times suppress forecasts.
+
+**Settings → Alerts → Early warning** is enabled by default for each provider. For enabled windows, a forecast triggers at most once per reset when depletion is projected at least 15 minutes early for a five-hour limit, or six hours early for a weekly limit. Once remaining usage reaches your caution threshold, the normal percentage alerts take over. A change of pace can move or remove the projection.
+
+## Home Assistant
+
+The optional local integration receives the phone's quota readings directly. The Android app needs a reachable private IPv4 address for the Home Assistant host. The Windows companion continues to supply Antigravity to the phone.
+
+1. Copy the entire [codexmeter folder](home-assistant/custom_components/codexmeter) to `/config/custom_components/codexmeter` in Home Assistant. If using the packaged ZIP, extract it in the Home Assistant configuration directory. Check that `/config/custom_components/codexmeter/manifest.json` exists.
+2. Restart Home Assistant. Open **Settings → Devices & services → Add integration → CodexMeter**. Enter the server's LAN IPv4 address. This works with host networking. The integration listens on TCP 38472 on that address. Keep the port private to the LAN.
+3. Copy the full private code displayed by Home Assistant and select **Submit**. In the phone app, open **Settings → Home Assistant**, paste the code and tap **Connect**. This pairing is independent of the Windows companion. The phone confirms receipt after an encrypted transfer.
+4. Refresh Home on the phone. Look for the **CodexMeter** device in Home Assistant. Each reported window has remaining percentage, hourly burn rate, next reset, projected depletion, last reading and a depletion risk binary sensor. Use the risk sensor's transition from off to on to trigger an automation.
+
+All Home Assistant rates use percentage points per hour. Forecast entities can be unknown while history accumulates or when no depletion is predicted. Readings become unavailable after 30 minutes or at reset. The integration repopulates on the next phone update after a Home Assistant restart. Select **Disconnect** on the phone to stop sending data. Remove and re-add the integration to rotate the pairing key.
+
 ## Build and verify
 
 Set JAVA_HOME to the Android Studio JBR and ANDROID_HOME to your Android SDK. Use the included Windows Gradle wrapper.

@@ -4,6 +4,8 @@ This fork pairs an Android phone with a Wear OS watch for Codex and Google Antig
 
 [Tested setup on Pixel Watch 5](WEAR.md#tested-setup-on-pixel-watch-5) · [Codex device-code sign-in](WEAR.md#connect-codex) · [Antigravity PC pairing](WEAR.md#pair-antigravity)
 
+Refresh both providers from the watch, see your [burn rate and early warnings](WEAR.md#usage-pace-and-early-warnings), or pair the [Home Assistant integration](WEAR.md#home-assistant) to use quota sensors in automations.
+
 ## Original upstream project
 
 <p align="center">

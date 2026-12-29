@@ -300,6 +300,7 @@ fun SettingsScreen(
             showBatteryOptimizationHint = showBatteryOptimizationHint,
             onBatteryOptimizationClick = onBatteryOptimizationClick,
         )
+        HomeAssistantCard()
         SettingsSectionLabel(R.string.settings_group_data)
         DataCard(
             data = uiState.data,

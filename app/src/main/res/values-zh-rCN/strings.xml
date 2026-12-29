@@ -401,4 +401,8 @@
     <string name="meter_reset_description">刷新确认新额度周期后通知。</string>
     <string name="meter_reset_message">%1$s 额度已重置</string>
     <string name="meter_reset_body">剩余 %1$s</string>
+    <string name="meter_smart_title">提前预警</string>
+    <string name="meter_smart_description">预计额度将在重置前用尽时提醒，每个周期只提醒一次。</string>
+    <string name="meter_pace_title">%1$s · %2$s 使用速度</string>
+    <string name="meter_pace_body">剩余 %1$d%%。按当前速度，可能在 %2$s 后、重置前用尽。</string>
 </resources>

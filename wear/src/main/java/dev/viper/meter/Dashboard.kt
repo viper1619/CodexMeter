@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Text
 import com.google.android.gms.wearable.Wearable
-import dev.viper.meter.shared.Reading
+import dev.viper.meter.shared.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -48,7 +48,8 @@ class Dashboard : ComponentActivity() {
             HorizontalPager(pager, Modifier.fillMaxSize().background(Color.Black)) { page ->
                 val detail = page > 0
                 val shown = if (detail) groups.getOrNull(page - 1)?.let { listOf(it) }.orEmpty() else groups
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+                val scroll = rememberScrollState()
+                Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = 19.dp, bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
                     if (groups.isEmpty()) Text("Connect Codex or\nAntigravity in the\nphone app", color = Color.White, textAlign = TextAlign.Center)
@@ -61,6 +62,11 @@ class Dashboard : ComponentActivity() {
                             if (detail) rows.forEach { row ->
                                 Gauge(row, tint, now, true)
                                 if (row.reset > now) Text("Resets in " + duration(row.reset - now), color = Color.LightGray, fontSize = 12.sp)
+                                if (!row.expired(now) && !row.stale(now)) row.paceText()?.let {
+                                    Text(it, color = tint, fontSize = 13.sp)
+                                }
+                                Text(row.outlook(now), color = if (row.atRisk(now)) Color(0xFFFFCE68) else Color.LightGray,
+                                    fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 8.dp))
                             } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 rows.take(2).forEach { Gauge(it, tint, now, false) }
                             }
@@ -70,6 +76,7 @@ class Dashboard : ComponentActivity() {
                                 fontSize = 11.sp, color = Color.LightGray)
                         }
                     }
+                    RefreshButton(scroll)
                 }
             }
         }

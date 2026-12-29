@@ -62,6 +62,8 @@ class CodexMeterApp :
     override val workManagerConfiguration: Configuration =
         Configuration.Builder().build()
 
+    val meterFeed get() = appContainer.meterFeed
+
     override val refreshCoordinator: RefreshCoordinator
         get() = appContainer.refreshCoordinator
 

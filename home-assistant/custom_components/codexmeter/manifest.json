@@ -1,0 +1,11 @@
+{
+  "domain": "codexmeter",
+  "name": "CodexMeter",
+  "codeowners": [
+    "@viper1619"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/viper1619/CodexMeter/blob/feature/wear-os/WEAR.md#home-assistant",
+  "iot_class": "local_push",
+  "version": "1.0.0"
+}

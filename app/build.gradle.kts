@@ -44,8 +44,8 @@ android {
         applicationId = "dev.viper.codexmeter"
         minSdk = 31
         targetSdk = 36
-        versionCode = appVersionCode
-        versionName = appVersionName
+        versionCode = maxOf(303, appVersionCode)
+        versionName = if (appVersionCode < 303) "0.3.3" else appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     }

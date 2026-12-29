@@ -164,6 +164,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 
 class AppContainer private constructor(
+    val meterFeed: MeterFeed,
     val refreshCoordinator: RefreshCoordinator,
     val accountListUseCase: AccountListUseCase,
     val accountDeleteUseCase: AccountDeleteUseCase,
@@ -223,7 +224,6 @@ class AppContainer private constructor(
                 CodexMeterDatabase::class.java,
                 CodexMeterDatabase.DATABASE_NAME,
             ).build()
-            syncWatch(appContext, database)
             val currentAccountPreferences = CurrentAccountPreferences.create(
                 file = appContext.preferencesDataStoreFile(PREFERENCES_FILE_NAME),
             )
@@ -480,7 +480,7 @@ class AppContainer private constructor(
                         ),
                         CurrentQuotaNotificationPublisher(
                             notificationSink = AndroidNotificationSink(appContext),
-                            providerAlerts = com.kmnexus.codexmeter.notification.ProviderAlerts(appContext),
+                            providerAlerts = com.kmnexus.codexmeter.notification.ProviderAlerts(appContext, database.quotaSnapshotDao()),
                             alertStateStore = RoomNotificationAlertStateStore(database.alertStateDao()),
                             optionsReader = AndroidNotificationRequestOptionsReader(
                                 context = appContext,
@@ -869,6 +869,7 @@ class AppContainer private constructor(
             )
 
             return AppContainer(
+                meterFeed = MeterFeed(appContext, database.quotaSnapshotDao()),
                 refreshCoordinator = refreshCoordinator,
                 accountListUseCase = accountListRepository,
                 accountDeleteUseCase = RepublishingAccountDeleteUseCase(

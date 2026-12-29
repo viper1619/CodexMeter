@@ -98,6 +98,7 @@ class CurrentQuotaNotificationPublisher(
             thresholds = thresholds,
             enabledWindowIds = enabled,
         ).filterNot { alertStateStore.hasNotified(it.key) }
+        providerAlerts?.checkForecasts(state, enabled, notificationSink, clock.instant())
         if (alertEvents.isEmpty()) return
         val notifiedAt = clock.instant()
         alertEvents.forEach { event ->

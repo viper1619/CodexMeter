@@ -171,6 +171,7 @@ fun HomeScreen(
                 HomeQuotaCards(
                     quotaCards = uiState.quotaCards,
                 )
+                HomePaceCard(uiState.account?.localAccountId)
                 HomeTrendCard(trend = uiState.trend)
             } else {
                 uiState.loading?.let { loading ->

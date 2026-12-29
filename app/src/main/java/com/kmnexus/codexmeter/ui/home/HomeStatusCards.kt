@@ -332,7 +332,7 @@ internal fun HomeActionCard(
 }
 
 @Composable
-private fun HomeSurfaceCard(content: @Composable () -> Unit) {
+internal fun HomeSurfaceCard(content: @Composable () -> Unit) {
     QmLiquidGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         role = LiquidGlassSurfaceRole.Card,

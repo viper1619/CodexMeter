@@ -28,6 +28,11 @@ internal fun ProviderAlertControls() {
             (critical + 2f)..(values.caution - 2f), CodexMeterTheme.colors.danger) { update(values.copy(warning = it)) }
         ThresholdSlider(R.string.meter_critical, critical,
             1f..(values.warning - 2f), CodexMeterTheme.colors.danger) { update(values.copy(critical = it)) }
+        var forecasts by remember(id) { mutableStateOf(alerts.forecasts(id)) }
+        SwitchRow(R.string.meter_smart_title, R.string.meter_smart_description, forecasts, {
+            forecasts = it
+            alerts.setForecasts(id, it)
+        })
         SwitchRow(R.string.meter_reset_title, R.string.meter_reset_description, resets, {
             resets = it
             alerts.setResets(id, it)

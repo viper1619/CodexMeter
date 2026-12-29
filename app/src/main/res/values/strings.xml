@@ -401,4 +401,8 @@
     <string name="meter_reset_description">Notify after a refresh confirms a new allowance period.</string>
     <string name="meter_reset_message">%1$s quota reset</string>
     <string name="meter_reset_body">%1$s remaining</string>
+    <string name="meter_smart_title">Early warning</string>
+    <string name="meter_smart_description">Warn once per window when usage may exhaust the allowance before reset.</string>
+    <string name="meter_pace_title">%1$s · %2$s usage pace</string>
+    <string name="meter_pace_body">%1$d%% left. At this pace, you may run out in %2$s, before reset.</string>
 </resources>
