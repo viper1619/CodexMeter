@@ -103,6 +103,31 @@ components:
     textColor: "{colors.glassInk}"
     rounded: "{rounded.xl}"
     padding: 18px
+  liquid-glass-highlight:
+    backgroundColor: "{colors.glassStrokeLight}"
+    height: 1px
+  liquid-glass-outline:
+    backgroundColor: "{colors.glassStrokeCool}"
+    height: 1px
+  hero-refresh-sweep-center:
+    backgroundColor: "{colors.glassTintCyan}"
+  hero-refresh-sweep-tail:
+    backgroundColor: "{colors.glassTintViolet}"
+  pull-to-refresh-spinner:
+    backgroundColor: "{colors.glassTintBlue}"
+    rounded: "{rounded.pill}"
+    width: 22px
+    height: 22px
+  pull-to-refresh-shadow:
+    backgroundColor: "{colors.glassShadow}"
+    rounded: "{rounded.pill}"
+    width: 44px
+    height: 44px
+  pull-to-refresh-indicator:
+    backgroundColor: "{colors.glassBase}"
+    rounded: "{rounded.pill}"
+    width: 44px
+    height: 44px
   tab-active:
     backgroundColor: "{colors.accentSoft}"
     textColor: "{colors.accent}"

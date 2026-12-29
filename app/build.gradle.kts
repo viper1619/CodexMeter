@@ -13,21 +13,14 @@ plugins {
 // versionName = tag without the leading `v`; versionCode is packed from the semver
 // (MAJOR*10000 + MINOR*100 + PATCH) so it increases monotonically across releases.
 // Falls back to 0.0.0 when no tag is reachable (e.g. a shallow checkout without tags).
-fun gitOutput(vararg args: String): String =
-    try {
-        ProcessBuilder(listOf("git", *args))
-            .directory(rootDir)
-            .apply { environment().remove("GIT_CONFIG_COUNT") }
-            .redirectError(ProcessBuilder.Redirect.DISCARD)
-            .start()
-            .inputStream.bufferedReader()
-            .use { it.readText() }
-            .trim()
-    } catch (e: Exception) {
-        ""
-    }
-
-val gitTag = gitOutput("describe", "--tags", "--abbrev=0").ifBlank { "v0.0.0" }
+val gitTag = runCatching {
+    providers.exec {
+        workingDir(rootDir)
+        commandLine("git", "describe", "--tags", "--abbrev=0")
+        environment.remove("GIT_CONFIG_COUNT")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+}.getOrDefault("").ifBlank { "v0.0.0" }
 val appVersionName = gitTag.removePrefix("v")
 val appVersionCode = appVersionName.substringBefore("-").split(".").let { parts ->
     (parts.getOrNull(0)?.toIntOrNull() ?: 0) * 10000 +
