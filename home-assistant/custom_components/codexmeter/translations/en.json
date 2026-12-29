@@ -17,7 +17,8 @@
       "invalid_address": "Enter a private LAN IPv4 address."
     },
     "abort": {
-      "already_configured": "CodexMeter is already configured."
+      "already_configured": "CodexMeter is already configured.",
+      "invalid_address": "Enter a private IPv4 address for the Home Assistant host."
     }
   }
 }

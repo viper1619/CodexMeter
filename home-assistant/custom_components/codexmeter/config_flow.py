@@ -4,6 +4,7 @@ from ipaddress import IPv4Address, IPv4Network
 import secrets
 
 from homeassistant import config_entries
+from homeassistant.components import persistent_notification
 import voluptuous as vol
 
 from . import DOMAIN
@@ -11,6 +12,22 @@ from . import DOMAIN
 
 class CodexMeterFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    async def async_step_import(self, user_input):
+        result = await self.async_step_user(user_input)
+        if result.get("step_id") != "pair":
+            return self.async_abort(reason="invalid_address")
+        result = await self.async_step_pair({})
+        code = self._pair["host"] + ":" + self._pair["key"]
+        persistent_notification.async_create(
+            self.hass,
+            "In CodexMeter on Android, open **Settings → Home Assistant**, "
+            "paste the full private code and tap **Connect**. "
+            "Dismiss this notification after pairing.\n\n`" + code + "`",
+            title="Pair CodexMeter",
+            notification_id="codexmeter_pair",
+        )
+        return result
 
     async def async_step_user(self, user_input=None):
         await self.async_set_unique_id(DOMAIN)

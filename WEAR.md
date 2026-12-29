@@ -58,6 +58,17 @@ The optional local integration receives the phone's quota readings directly. The
 
 All Home Assistant rates use percentage points per hour. Forecast entities can be unknown while history accumulates or when no depletion is predicted. Readings become unavailable after 30 minutes or at reset. The integration repopulates on the next phone update after a Home Assistant restart. Select **Disconnect** on the phone to stop sending data. Remove and re-add the integration to rotate the pairing key.
 
+### One-time configuration import for Home Assistant Container
+
+On a host-networked Synology installation, you can register the integration during the installation restart. Copy the integration folder as above. Back up `configuration.yaml`, then add this top-level block using the Home Assistant host's own private IPv4 address.
+
+```yaml
+codexmeter:
+  host: 192.168.1.42
+```
+
+Run `python -m homeassistant --script check_config --config /config` in the Home Assistant container. If it passes, restart that container. Confirm CodexMeter appears in **Settings → Devices & services**, then remove the temporary YAML block and validate again. The integration keeps its registered configuration. Copy the private code from the **Pair CodexMeter** notification into the phone app before dismissing the notification or restarting again. Keep the code out of logs and version control.
+
 ## Build and verify
 
 Set JAVA_HOME to the Android Studio JBR and ANDROID_HOME to your Android SDK. Use the included Windows Gradle wrapper.

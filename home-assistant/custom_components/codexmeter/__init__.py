@@ -6,6 +6,8 @@ from datetime import timedelta
 import logging
 import time
 
+import voluptuous as vol
+from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.const import Platform
 from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryNotReady
@@ -16,6 +18,18 @@ from .protocol import PORT, fresh, receive
 
 DOMAIN = "codexmeter"
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+CONFIG_SCHEMA = vol.Schema(
+    {DOMAIN: vol.Schema({vol.Required("host"): str})}, extra=vol.ALLOW_EXTRA
+)
+
+
+async def async_setup(hass, config):
+    """Allow a one-time local installation from configuration.yaml."""
+    if DOMAIN in config and not hass.config_entries.async_entries(DOMAIN):
+        hass.async_create_task(hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_IMPORT}, data=config[DOMAIN]
+        ))
+    return True
 
 
 async def async_setup_entry(hass, entry):
