@@ -77,10 +77,13 @@ Run `python -m homeassistant --script check_config --config /config` in the Home
 
 ## Build and verify
 
-Set JAVA_HOME to the Android Studio JBR and ANDROID_HOME to your Android SDK. Use the included Windows Gradle wrapper.
+Make JDK 17 available to Gradle for the build daemon and [Detekt 1.23](https://github.com/detekt/detekt/issues/8714). Windows app tests use JDK 25 so Robolectric can replace an existing file during the session import tests. The Android app still targets Java 17 bytecode. On the tested Windows PC, Android Studio supplied JBR 25 and Gradle discovered an installed Temurin 17.
+
+Set JAVA_HOME to the Android Studio JBR 25 and ANDROID_HOME to your Android SDK. Use the included Windows Gradle wrapper. Check that both runtimes appear in the toolchain list.
 
 ```powershell
-.\gradlew.bat :app:assembleDebug :wear:assembleDebug :app:testDebugUnitTest :shared:testDebugUnitTest :app:lintDebug :wear:lintDebug
+.\gradlew.bat -q javaToolchains
+.\gradlew.bat detekt testDebugUnitTest verifyRoborazziDebug assembleDebug :app:compileReleaseKotlin :app:lintDebug :wear:lintDebug
 node --test companion/test.mjs
 .\scripts\personal-release.ps1
 ```

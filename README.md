@@ -106,7 +106,7 @@ CodexMeter keeps sensitive data on the device.
 Requirements:
 
 - Android Studio with Android SDK support
-- JDK 17
+- JDK 17 for Gradle and Detekt. Windows app tests also use JDK 25, available in recent Android Studio installations. See [Windows setup](WEAR.md#build-and-verify).
 - Android 12+ device or emulator
 
 Build a debug APK:

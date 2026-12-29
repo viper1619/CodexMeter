@@ -94,7 +94,7 @@ CodexMeter 会把敏感数据保存在设备本地。
 环境要求：
 
 - 安装 Android SDK 的 Android Studio
-- JDK 17
+- Gradle 和 Detekt 使用 JDK 17。Windows 上的应用单元测试还需要 JDK 25，可使用新版 Android Studio 自带的运行时。详见[构建说明](WEAR.md#build-and-verify)。
 - Android 12+ 设备或模拟器
 
 构建 debug APK：

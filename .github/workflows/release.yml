@@ -84,11 +84,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       # ── 4. JDK 21 ─────────────────────────────────────────────────────────
-      - name: Set up JDK 21
+      - name: Set up Gradle and Android SDK runtimes
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            17
+            21
 
       # ── 5. Android SDK ────────────────────────────────────────────────────
       - name: Set up Android SDK

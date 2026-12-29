@@ -115,6 +115,12 @@ android {
 // compiled classes), so without this the guardrail tests could silently reuse a
 // stale "passed" result when only imports or resources change.
 tasks.withType<Test>().configureEach {
+    // Robolectric's AtomicFile relies on renameTo replacing an existing file.
+    if (System.getProperty("os.name").startsWith("Windows")) {
+        javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(25))
+        })
+    }
     inputs.dir("src/main/java").withPropertyName("guardrailsMainSources")
     inputs.dir("src/main/res").withPropertyName("guardrailsResources")
     inputs.files(
@@ -135,6 +141,10 @@ ksp {
 // historical debt verbatim (config/detekt/baseline.xml, generated once); the five
 // rules below are hard errors so anything written or edited from now on trips the
 // build. Run with ./gradlew detekt; regenerate the baseline ONLY to shrink it.
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+    jvmTarget = JavaVersion.VERSION_17.toString()
+}
+
 detekt {
     buildUponDefaultConfig = true
     baseline = file("$rootDir/config/detekt/baseline.xml")
