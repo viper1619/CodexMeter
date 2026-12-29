@@ -1,6 +1,7 @@
 package com.kmnexus.codexmeter.app
 
 import android.content.Context
+import androidx.core.content.edit
 import com.kmnexus.codexmeter.core.network.PairingProtocol
 import com.kmnexus.codexmeter.data.secure.AesGcmPayloadCipher
 import com.kmnexus.codexmeter.data.secure.AndroidKeystoreSecretKeyProvider
@@ -89,7 +90,7 @@ class HomeAssistant(context: Context, scope: CoroutineScope, readings: Flow<List
             Destination(clean)
             val encrypted = storage.encrypt(clean.encodeToByteArray())
             val encoded = Base64.getEncoder().encodeToString(encrypted.nonce + encrypted.ciphertext)
-            prefs.edit().putString("pair", encoded).apply()
+            prefs.edit { putString("pair", encoded) }
             saved.value = encoded
             true
         } catch (_: Exception) {
@@ -98,7 +99,7 @@ class HomeAssistant(context: Context, scope: CoroutineScope, readings: Flow<List
     }
 
     fun disconnect() {
-        prefs.edit().remove("pair").apply()
+        prefs.edit { remove("pair") }
         saved.value = null
         state.value = PushStatus.Off
     }

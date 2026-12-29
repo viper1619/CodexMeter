@@ -44,11 +44,7 @@ internal class AndroidDeviceEnvironmentReader(
             locale = Locale.getDefault().toLanguageTag(),
             batteryOptimizationIgnored = powerManager
                 ?.isIgnoringBatteryOptimizations(appContext.packageName),
-            backgroundRestricted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                (activityManager?.isBackgroundRestricted == true).toString()
-            } else {
-                "not_applicable"
-            },
+            backgroundRestricted = (activityManager?.isBackgroundRestricted == true).toString(),
             networkType = connectivity.networkType(),
             dataSaver = connectivity.dataSaverStatus(),
             appFirstInstallAtMillis = packageInfo?.firstInstallTime,

@@ -58,13 +58,13 @@ fun AccountRoute(
     accountListUseCase: AccountListUseCase,
     accountDeleteUseCase: AccountDeleteUseCase,
     accountRenameUseCase: AccountRenameUseCase,
+    modifier: Modifier = Modifier,
     notificationPreferenceStore: NotificationPreferenceStore = AccountInMemoryNotificationPreferenceStore(),
     quotaAlertEvaluationRequester: AccountQuotaAlertEvaluationRequester =
         NoopAccountQuotaAlertEvaluationRequester,
     refreshAllUseCase: AccountRefreshAllUseCase = NoopAccountRefreshAllUseCase,
     currencyPreferenceReader: CurrencyPreferenceReader = NoopAccountCurrencyPreferenceReader,
     exchangeRateReader: ExchangeRateReader = NoopAccountExchangeRateReader,
-    modifier: Modifier = Modifier,
     viewModel: AccountViewModel = viewModel(
         factory = AccountViewModel.factory(
             deleteUseCase = accountDeleteUseCase,

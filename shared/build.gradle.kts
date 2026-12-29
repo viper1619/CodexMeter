@@ -1,10 +1,12 @@
 plugins { id("com.android.library") }
 android {
     namespace = "dev.viper.meter.shared"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig { minSdk = 30 }
 }
 dependencies {
-    api("com.google.android.gms:play-services-wearable:19.0.0")
-    testImplementation("junit:junit:4.13.2")
+    api(libs.play.services.wearable)
+    testImplementation(libs.junit)
 }

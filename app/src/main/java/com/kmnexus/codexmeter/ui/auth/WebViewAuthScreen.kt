@@ -1,7 +1,7 @@
 package com.kmnexus.codexmeter.ui.auth
 
+import android.annotation.SuppressLint
 import android.content.Intent
-import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -49,6 +49,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.domain.model.ProviderId
 import com.kmnexus.codexmeter.providers.ProviderRegistry
@@ -382,6 +383,7 @@ private fun CookieAuthBody(
                             webViewClient = CookieCaptureClient(
                                 cookieUrl = if (config.autoCapture) "https://$cookieDomain" else null,
                                 targetCookieNames = config.targetCookieNames,
+                                trustedHost = cookieDomain,
                                 onLoadJs = config.injectOnLoadJs,
                                 onCookie = { onCredential(it, null) },
                             )
@@ -413,9 +415,9 @@ private fun OAuthInterceptBody(
 
     fun openAuthorizationPage() {
         runCatching {
-            CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(config.authorizationUrl))
+            CustomTabsIntent.Builder().build().launchUrl(context, config.authorizationUrl.toUri())
         }.onFailure {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(config.authorizationUrl)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, config.authorizationUrl.toUri()))
         }
     }
 
@@ -497,9 +499,9 @@ private fun OAuthLoopbackBody(
     fun openBrowser() {
         val url = config.authorizationUrlForRedirect(server.redirectUri)
         runCatching {
-            CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(url))
+            CustomTabsIntent.Builder().build().launchUrl(context, url.toUri())
         }.onFailure {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         }
     }
 
@@ -568,6 +570,9 @@ private fun ErrorLine(message: String) {
     )
 }
 
+// The configured sign-in pages require scripts. Block local files, content URIs,
+// insecure subresources and unsolicited windows. No native JS bridge is exposed.
+@SuppressLint("SetJavaScriptEnabled")
 private fun configureAuthWebView(webView: WebView, useSoftwareLayer: Boolean) {
     webView.layoutParams = android.view.ViewGroup.LayoutParams(
         android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -583,13 +588,15 @@ private fun configureAuthWebView(webView: WebView, useSoftwareLayer: Boolean) {
     webView.isFocusable = true
     webView.isFocusableInTouchMode = true
     webView.settings.apply {
+        allowFileAccess = false
+        allowContentAccess = false
         javaScriptEnabled = true
         domStorageEnabled = true
-        javaScriptCanOpenWindowsAutomatically = true
+        javaScriptCanOpenWindowsAutomatically = false
         loadsImagesAutomatically = true
         useWideViewPort = true
         loadWithOverviewMode = true
-        mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         userAgentString = userAgentString
             .replace("; wv", "")
             .replace(Regex("Version/\\d+\\.\\d+ "), "")
@@ -599,11 +606,19 @@ private fun configureAuthWebView(webView: WebView, useSoftwareLayer: Boolean) {
 private class CookieCaptureClient(
     private val cookieUrl: String?,
     private val targetCookieNames: List<String>,
+    private val trustedHost: String,
     private val onLoadJs: String?,
     private val onCookie: (String) -> Unit,
 ) : WebViewClient() {
+    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
+        request?.url?.scheme != "https"
+
     override fun onPageFinished(view: WebView?, url: String?) {
-        onLoadJs?.let { view?.evaluateJavascript(it, null) }
+        if (view != null && BrowserSessionToken.isTrustedUrl(url, trustedHost) &&
+            BrowserSessionToken.isTrustedUrl(view.url, trustedHost)
+        ) {
+            onLoadJs?.let { view.evaluateJavascript(it, null) }
+        }
         tryExtract()
     }
 
@@ -706,7 +721,7 @@ private class RedirectInterceptClient(
             val decision =
                 evaluateOAuthCallback(url, redirectUriPrefix, expectedState, appendStateToCode)
         ) {
-            is OAuthCallbackDecision.NotCallback -> false
+            is OAuthCallbackDecision.NotCallback -> request.url.scheme != "https"
             is OAuthCallbackDecision.Capture -> {
                 if (!handled) {
                     handled = true

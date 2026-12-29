@@ -4,7 +4,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import androidx.core.graphics.drawable.toDrawable
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -67,7 +67,7 @@ class CodexMeterWidgetConfigurationActivity : ComponentActivity() {
     }
 
     private fun configureDialogWindow() {
-        window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         window?.setDimAmount(WIDGET_CONFIG_DIM_AMOUNT)
     }
 

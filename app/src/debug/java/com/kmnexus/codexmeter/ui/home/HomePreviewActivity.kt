@@ -13,6 +13,7 @@ import com.kmnexus.codexmeter.domain.quota.QuotaWindowDisplayKind
 import com.kmnexus.codexmeter.domain.theme.ThemeMode
 import com.kmnexus.codexmeter.providers.ProviderRegistry
 import com.kmnexus.codexmeter.ui.components.CodexMeterBackdrop
+import com.kmnexus.codexmeter.ui.quota.quotaWindowLabelRes
 import com.kmnexus.codexmeter.ui.theme.CodexMeterFontScheme
 import com.kmnexus.codexmeter.ui.theme.CodexMeterTheme
 import java.time.Instant
@@ -65,14 +66,14 @@ private fun previewHomeUiState(): HomeUiState {
         quotaCards = listOf(
             previewQuotaCard(
                 windowId = "five_hour",
-                titleResId = R.string.home_quota_window_five_hour,
+                titleResId = quotaWindowLabelRes("five_hour", 5 * 60 * 60),
                 usedPercent = 13,
                 resetAt = now.plusSeconds(5 * 3600),
                 isPrimary = true,
             ),
             previewQuotaCard(
                 windowId = "weekly",
-                titleResId = R.string.home_quota_window_weekly,
+                titleResId = quotaWindowLabelRes("weekly", 7 * 24 * 60 * 60),
                 usedPercent = 58,
                 resetAt = now.plusSeconds(3 * 24 * 3600),
                 isPrimary = false,

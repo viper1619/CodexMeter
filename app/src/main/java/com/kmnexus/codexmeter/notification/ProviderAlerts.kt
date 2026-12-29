@@ -2,6 +2,7 @@ package com.kmnexus.codexmeter.notification
 
 import android.app.PendingIntent
 import android.content.Context
+import androidx.core.content.edit
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.app.readingsFor
 import com.kmnexus.codexmeter.data.local.dao.QuotaSnapshotDao
@@ -26,15 +27,18 @@ class ProviderAlerts(context: Context, private val history: QuotaSnapshotDao? = 
     )
 
     fun save(id: String, values: AlertThresholds) {
-        prefs.edit().putInt("$id.caution", values.caution).putInt("$id.warning", values.warning)
-            .putInt("$id.critical", requireNotNull(values.critical)).apply()
+        prefs.edit {
+            putInt("$id.caution", values.caution)
+            putInt("$id.warning", values.warning)
+            putInt("$id.critical", requireNotNull(values.critical))
+        }
     }
 
     fun resets(id: String) = prefs.getBoolean("$id.reset", false)
-    fun setResets(id: String, enabled: Boolean) = prefs.edit().putBoolean("$id.reset", enabled).apply()
+    fun setResets(id: String, enabled: Boolean) = prefs.edit { putBoolean("$id.reset", enabled) }
 
     fun forecasts(id: String) = prefs.getBoolean("$id.forecast", true)
-    fun setForecasts(id: String, enabled: Boolean) = prefs.edit().putBoolean("$id.forecast", enabled).apply()
+    fun setForecasts(id: String, enabled: Boolean) = prefs.edit { putBoolean("$id.forecast", enabled) }
 
     suspend fun checkForecasts(
         state: CurrentQuotaState,
@@ -62,7 +66,7 @@ class ProviderAlerts(context: Context, private val history: QuotaSnapshotDao? = 
         val depletion = row.depletion() ?: return
         if (prefs.getLong(key, 0L) != row.reset) {
             sink.post(ProviderAlertRequests.forecast(key, row, nowMs, depletion))
-            prefs.edit().putLong(key, row.reset).apply()
+            prefs.edit { putLong(key, row.reset) }
         }
     }
 
@@ -83,7 +87,7 @@ class ProviderAlerts(context: Context, private val history: QuotaSnapshotDao? = 
         val previous = prefs.getLong(key, 0L)
         val end = window.resetAt?.epochSecond ?: return false
         val advanced = window.remainingPercent != null && end > now.epochSecond && end > previous
-        if (advanced) prefs.edit().putLong(key, end).apply()
+        if (advanced) prefs.edit { putLong(key, end) }
         return advanced && previous != 0L && previous <= fetched.epochSecond
     }
 

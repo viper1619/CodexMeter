@@ -20,7 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -183,7 +183,7 @@ private fun HeroAccountAvatar(account: HomeAccountUi) {
 @Composable
 private fun RefreshSuccessSweep(successCount: Int, modifier: Modifier = Modifier) {
     val animatorsEnabled = rememberCodexMeterAnimatorsEnabled()
-    var previousSuccessCount by remember { mutableStateOf(successCount) }
+    var previousSuccessCount by remember { mutableIntStateOf(successCount) }
     val progress = remember { Animatable(CodexMeterMotion.RefreshSweepEndProgress) }
     LaunchedEffect(successCount, animatorsEnabled) {
         if (CodexMeterMotion.shouldRunRefreshSweep(

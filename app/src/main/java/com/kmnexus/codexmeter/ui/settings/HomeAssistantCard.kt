@@ -23,12 +23,15 @@ import androidx.compose.ui.unit.dp
 import com.kmnexus.codexmeter.CodexMeterApp
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.app.PushStatus
+import com.kmnexus.codexmeter.ui.components.LocalNetworkAccessPrompt
+import com.kmnexus.codexmeter.ui.components.rememberLocalNetworkAccess
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun HomeAssistantCard() {
     val app = LocalContext.current.applicationContext as? CodexMeterApp ?: return
     val integration = app.meterFeed.homeAssistant
+    val access = rememberLocalNetworkAccess()
     val state by integration.status.collectAsState()
     var code by remember { mutableStateOf("") }
     var invalid by remember { mutableStateOf(false) }
@@ -43,7 +46,12 @@ internal fun HomeAssistantCard() {
                 PushStatus.Unreachable -> R.string.meter_ha_unreachable
                 PushStatus.PairAgain -> R.string.meter_ha_repair
             }
-            Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
+            if (!access.value) {
+                LocalNetworkAccessPrompt(access)
+                if (state == PushStatus.Off) return@Column
+            } else {
+                Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
+            }
             if (state == PushStatus.Off) {
                 OutlinedTextField(
                     value = code,

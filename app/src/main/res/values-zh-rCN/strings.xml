@@ -6,8 +6,6 @@
     <string name="tab_account_content_description">账号标签</string>
     <string name="tab_settings">设置</string>
     <string name="tab_settings_content_description">设置标签</string>
-    <string name="provider_name_deepseek">DeepSeek</string>
-    <string name="provider_name_zai">z.ai</string>
     <string name="auth_method_api_key">电脑配对码</string>
     <string name="auth_method_cookie">网页登录</string>
     <string name="auth_method_oauth_pkce">OAuth 登录</string>
@@ -30,7 +28,6 @@
     <string name="auth_select_region">选择区域</string>
     <string name="auth_oauth_browser_instruction">在浏览器中完成授权后返回 CodexMeter。</string>
     <string name="auth_oauth_waiting">等待浏览器授权…</string>
-    <string name="auth_open_browser">打开浏览器</string>
     <string name="auth_reopen_browser">重新打开浏览器</string>
     <string name="auth_callback_denied">授权被拒绝（%1$s）。请重试并在 Anthropic 页面允许授权。</string>
     <string name="auth_callback_denied_no_code">授权被拒绝。请重试并在 Anthropic 页面允许授权。</string>
@@ -67,7 +64,6 @@
     <string name="home_account_selector">选择账号</string>
     <string name="home_account_selector_placeholder">未连接账号</string>
     <string name="home_account_plan_label">套餐</string>
-    <string name="home_account_plan_unavailable">暂不可用</string>
     <string name="home_account_credits_label">Credits 余量</string>
     <string name="home_account_credits_balance_format">剩余 %1$s</string>
     <string name="home_account_credits_unlimited">无限</string>
@@ -75,10 +71,6 @@
     <string name="home_login_to_codex">添加账号</string>
     <string name="home_refresh">刷新</string>
     <string name="home_refreshing">正在刷新</string>
-    <string name="home_quota_window_five_hour">5小时额度</string>
-    <string name="home_quota_window_weekly">7天额度</string>
-    <string name="home_quota_window_balance">余额</string>
-    <string name="home_quota_window_usage_count">用量</string>
     <string name="home_quota_status_normal">正常</string>
     <string name="home_quota_status_caution">注意</string>
     <string name="home_quota_status_warning">紧张</string>
@@ -151,7 +143,6 @@
     <string name="account_last_refresh_unavailable">暂无成功刷新</string>
     <string name="account_last_refresh_format">最近刷新 %1$s</string>
     <string name="account_plan_label">套餐</string>
-    <string name="account_plan_unavailable">暂不可用</string>
     <string name="account_credits_label">Credits 余量</string>
     <string name="account_credits_balance_format">剩余 %1$s</string>
     <string name="account_credits_unlimited">无限</string>
@@ -184,8 +175,6 @@
     <string name="window_label_family_claude_gpt_cycle">Claude/GPT · 周期</string>
     <string name="account_quota_alerts_label">额度告警</string>
     <string name="account_model_details_title">模型配额详情</string>
-    <string name="account_quota_alert_five_hour">5小时额度告警</string>
-    <string name="account_quota_alert_weekly">7天额度告警</string>
     <string name="account_expand">展开</string>
     <string name="account_collapse">收起</string>
     <string name="account_rename">重命名</string>
@@ -217,12 +206,8 @@
     <string name="settings_status_notification_title">常驻状态通知</string>
     <string name="settings_status_notification_description">在通知栏显示低打扰的额度状态。</string>
     <string name="settings_notification_account_title">通知账号</string>
-    <string name="settings_notification_account_description">选择常驻通知显示的账号。</string>
     <string name="settings_notification_display_quota_title">通知显示额度</string>
-    <string name="settings_notification_display_quota_description">选择常驻通知显示的额度窗口。</string>
     <string name="settings_value_placeholder">—</string>
-    <string name="settings_quota_alerts_title">额度告警</string>
-    <string name="settings_quota_alerts_description">主额度进入紧张或耗尽状态时提醒。</string>
     <string name="settings_account_errors_title">账号与错误提醒</string>
     <string name="settings_account_errors_description">账号需要重新登录或连续刷新失败时提醒。</string>
     <string name="settings_notification_permission_title">允许 CodexMeter 发送通知？</string>
@@ -272,12 +257,7 @@
     <string name="widget_loading">正在加载 Codex 额度</string>
     <string name="widget_percent_format">%1$d%%</string>
     <string name="widget_percent_unavailable">--</string>
-    <string name="widget_account_line_format">%1$s · %2$s</string>
-    <string name="widget_reset_line_format">%1$s 重置 · %2$s</string>
-    <string name="widget_last_refresh_line_format">%1$s 刷新 · %2$s</string>
     <string name="widget_reset_at_compact_format">%1$s 重置</string>
-    <string name="widget_refreshed_at_compact_format">%1$s 刷新</string>
-    <string name="widget_window_title_reset_format">%1$s · %2$s</string>
     <string name="widget_provider_status_line_format">%1$s · %2$s</string>
     <string name="widget_connect_codex">点按连接 AI 供应商</string>
     <string name="widget_status_possibly_stale">可能已过期</string>
@@ -306,18 +286,12 @@
     <string name="settings_threshold_caution">注意</string>
     <string name="settings_threshold_warning">紧张</string>
     <string name="settings_threshold_value_format">%1$s 剩余 %2$d%%</string>
-    <string name="settings_threshold_limit_format">耗尽固定为剩余 %1$d%%。</string>
-    <string name="settings_threshold_decrease">-</string>
-    <string name="settings_threshold_increase">+</string>
-    <string name="settings_balance_threshold_caption">余额低于阈值即进入对应状态，按显示货币计。</string>
-    <string name="settings_balance_amount_format">%1$s%2$d</string>
     <string name="settings_background_refresh_title">后台刷新</string>
     <string name="settings_background_refresh_description">Android 允许时在后台刷新所有账号。</string>
     <string name="settings_battery_optimization_title">提升后台刷新可靠性</string>
-    <string name="settings_battery_optimization_description">息屏时省电策略会延迟后台刷新；忽略它可让刷新更贴近你设定的间隔。</string>
-    <string name="settings_battery_optimization_action">去允许</string>
+    <string name="settings_battery_optimization_description">息屏时省电策略可能会延迟后台刷新。请在电池优化设置中找到 CodexMeter 并调整设置。</string>
+    <string name="settings_battery_optimization_action">电池设置</string>
     <string name="settings_refresh_interval_title">刷新间隔</string>
-    <string name="settings_refresh_interval_description">后台刷新额度的频率。</string>
     <string name="settings_refresh_interval_15min">每 15 分钟</string>
     <string name="settings_refresh_interval_30min">每 30 分钟</string>
     <string name="settings_refresh_interval_manual">仅手动</string>
@@ -329,10 +303,7 @@
     <string name="settings_refresh_last_result_skipped">已跳过</string>
     <string name="settings_refresh_last_result_cancelled">已取消</string>
     <string name="settings_refresh_last_result_format">最近结果：%1$s</string>
-    <string name="settings_refresh_check_now">立即检测</string>
-    <string name="settings_refresh_checking">检测中</string>
     <string name="settings_currency_target_title">显示货币</string>
-    <string name="settings_currency_target_description">余额与余额阈值按此货币显示。</string>
     <string name="settings_retention_title">历史保留周期</string>
     <string name="settings_retention_description">本地额度历史仅用于趋势和诊断。</string>
     <string name="settings_retention_7_days">7 天</string>
@@ -415,4 +386,8 @@
     <string name="meter_smart_description">预计额度将在重置前用尽时提醒，每个周期只提醒一次。</string>
     <string name="meter_pace_title">%1$s · %2$s 使用速度</string>
     <string name="meter_pace_body">剩余 %1$d%%。按当前速度，可能在 %2$s 后、重置前用尽。</string>
+    <string name="meter_lan_reason">CodexMeter 需要本地网络访问权限才能连接 Antigravity 电脑端或 Home Assistant。</string>
+    <string name="meter_lan_denied">请在应用权限中允许访问附近的设备，然后返回 CodexMeter。</string>
+    <string name="meter_lan_allow">允许访问本地网络</string>
+    <string name="meter_lan_settings">打开应用设置</string>
 </resources>

@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-feature android:name="android.hardware.type.watch" />
-    <application android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:label="CodexMeter" android:allowBackup="false" android:icon="@drawable/meter">
+    <application android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        android:label="CodexMeter" android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@drawable/meter">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="false" />
         <activity android:name=".Dashboard" android:taskAffinity="" android:exported="true">
             <intent-filter>
@@ -16,6 +19,7 @@
         </service>
         <service android:name=".MeterTile" android:exported="true" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" /></intent-filter>
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/tile_preview" />
         </service>
         <service android:name=".FiveHour" android:label="Codex 5h" android:exported="true"
             android:enabled="false" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">

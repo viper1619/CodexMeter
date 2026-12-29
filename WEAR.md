@@ -23,6 +23,12 @@ This setup used a Windows PC, an Android phone and a Pixel Watch 5. Codex sign-i
 
 See [OpenAI's device-code instructions](https://learn.chatgpt.com/docs/auth) for personal and managed accounts.
 
+### Local network access on Android 17 and later
+
+Antigravity and Home Assistant connect to devices on your Wi-Fi. When prompted in CodexMeter, tap **Allow local network access** and grant **Nearby devices**. Codex sign-in and quota checks work without this permission.
+
+After upgrading, open the Antigravity dashboard or **Settings → Home Assistant** to grant access for an existing pairing. If you denied the prompt, use **Open app settings → Permissions → Nearby devices**. Return to CodexMeter and refresh. Home Assistant retries automatically within five minutes.
+
 ### Pair Antigravity
 
 1. On Windows, use Node.js 24 LTS and the [official Antigravity CLI](https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli). The companion checks `build\tools\agy.exe` first, then PATH. Sign in through the CLI.
@@ -77,13 +83,13 @@ Run `python -m homeassistant --script check_config --config /config` in the Home
 
 ## Build and verify
 
-Make JDK 17 available to Gradle for the build daemon and [Detekt 1.23](https://github.com/detekt/detekt/issues/8714). Windows app tests use JDK 25 so Robolectric can replace an existing file during the session import tests. The Android app still targets Java 17 bytecode. On the tested Windows PC, Android Studio supplied JBR 25 and Gradle discovered an installed Temurin 17.
+Install Android SDK Platform 37.1 and Build Tools 37.0.0. Make JDK 17 available to Gradle for the build daemon and [Detekt 1.23](https://github.com/detekt/detekt/issues/8714). The Android 17 permission tests require JDK 21 or newer. On Linux and macOS the test runtime is JDK 21. Windows app tests use JDK 25 so Robolectric can replace an existing file during the session import tests. The Android app still targets Java 17 bytecode. On the tested Windows PC, Android Studio supplied JBR 25 and Gradle discovered an installed Temurin 17.
 
 Set JAVA_HOME to the Android Studio JBR 25 and ANDROID_HOME to your Android SDK. Use the included Windows Gradle wrapper. Check that both runtimes appear in the toolchain list.
 
 ```powershell
 .\gradlew.bat -q javaToolchains
-.\gradlew.bat detekt testDebugUnitTest verifyRoborazziDebug assembleDebug :app:compileReleaseKotlin :app:lintDebug :wear:lintDebug
+.\gradlew.bat detekt testDebugUnitTest verifyRoborazziDebug assembleDebug :app:compileReleaseKotlin lintDebug
 node --test companion/test.mjs
 .\scripts\personal-release.ps1
 ```

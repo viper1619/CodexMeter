@@ -37,13 +37,15 @@ val appVersionCode = appVersionName.substringBefore("-").split(".").let { parts 
 
 android {
     namespace = "com.kmnexus.codexmeter"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "dev.viper.codexmeter"
         minSdk = 31
-        targetSdk = 36
+        targetSdk = 37
         versionCode = maxOf(303, appVersionCode)
         versionName = if (appVersionCode < 303) "0.3.3" else appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -87,12 +89,20 @@ android {
         release {
             isDebuggable = false
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+
+    // Both locales must be available when the user changes language offline.
+    bundle.language.enableSplit = false
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += listOf("en", "zh-rCN")
     }
 
     buildFeatures {
@@ -115,12 +125,12 @@ android {
 // compiled classes), so without this the guardrail tests could silently reuse a
 // stale "passed" result when only imports or resources change.
 tasks.withType<Test>().configureEach {
-    // Robolectric's AtomicFile relies on renameTo replacing an existing file.
-    if (System.getProperty("os.name").startsWith("Windows")) {
-        javaLauncher.set(javaToolchains.launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(25))
-        })
-    }
+    // Android 17 tests require Java 21. On Windows, Robolectric's AtomicFile
+    // also relies on renameTo replacing existing files, fixed in Java 25.
+    javaLauncher.set(javaToolchains.launcherFor {
+        val windows = System.getProperty("os.name").startsWith("Windows")
+        languageVersion.set(JavaLanguageVersion.of(if (windows) 25 else 21))
+    })
     inputs.dir("src/main/java").withPropertyName("guardrailsMainSources")
     inputs.dir("src/main/res").withPropertyName("guardrailsResources")
     inputs.files(
@@ -173,7 +183,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.qm.liquidglass.core)
-    implementation("androidx.browser:browser:1.8.0")
+    implementation(libs.androidx.browser)
 
     debugImplementation(libs.compose.ui.tooling)
 
@@ -187,8 +197,8 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.compose.ui.test.junit4)
 
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }

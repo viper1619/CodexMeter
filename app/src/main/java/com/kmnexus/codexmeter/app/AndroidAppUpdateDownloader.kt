@@ -2,8 +2,8 @@ package com.kmnexus.codexmeter.app
 
 import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
 import android.os.Environment
+import androidx.core.net.toUri
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.domain.update.AppUpdateDownloadResult
 import com.kmnexus.codexmeter.domain.update.AppUpdateDownloadUseCase
@@ -19,7 +19,7 @@ class AndroidAppUpdateDownloader(
             ?: return AppUpdateDownloadResult.Failure("download_manager_unavailable")
 
         return runCatching {
-            val request = DownloadManager.Request(Uri.parse(update.apkDownloadUrl))
+            val request = DownloadManager.Request(update.apkDownloadUrl.toUri())
                 .setTitle(update.apkFileName)
                 .setDescription(
                     appContext.getString(R.string.settings_update_download_description, update.versionName),

@@ -30,8 +30,8 @@ class Dashboard : ComponentActivity() {
         }
     }
 
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         setContent {
             val revision by updates.collectAsState()
             val data = remember(revision) { readings() }

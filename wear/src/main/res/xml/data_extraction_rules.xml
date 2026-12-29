@@ -1,0 +1,9 @@
+<data-extraction-rules>
+    <!-- The watch always gets fresh usage readings from its paired phone. -->
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+    </device-transfer>
+</data-extraction-rules>

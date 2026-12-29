@@ -44,6 +44,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kmnexus.codexmeter.domain.model.ProviderId
 import com.kmnexus.codexmeter.providers.ProviderRegistry
+import com.kmnexus.codexmeter.ui.components.LocalNetworkAccessPrompt
+import com.kmnexus.codexmeter.ui.components.rememberLocalNetworkAccess
 import com.kmnexus.codexmeter.ui.theme.CodexMeterTheme
 import com.kmnexus.codexmeter.ui.theme.CodexMeterShapes
 import com.kmnexus.codexmeter.ui.theme.CodexMeterSpacing
@@ -64,6 +66,7 @@ fun ApiKeyAuthScreen(
     regions: List<ApiKeyAuthRegion> = emptyList(),
     onSaved: () -> Unit = onBack,
 ) {
+    val access = rememberLocalNetworkAccess()
     val config = remember(providerId) { ProviderRegistry.configFor(providerId) }
     var apiKey by remember { mutableStateOf("") }
     var label by remember { mutableStateOf("") }
@@ -143,6 +146,10 @@ fun ApiKeyAuthScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
+            if (providerId.value == "antigravity" && !access.value) {
+                LocalNetworkAccessPrompt(access)
+                return@Column
+            }
             if (regions.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(CodexMeterSpacing.xl))
                 Column(modifier = Modifier.fillMaxWidth()) {

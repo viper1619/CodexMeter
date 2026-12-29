@@ -332,7 +332,6 @@ class DeviceCodeLoginViewModel(
 
     override fun onCleared() {
         pollJob?.cancel()
-        super.onCleared()
     }
 
     companion object {

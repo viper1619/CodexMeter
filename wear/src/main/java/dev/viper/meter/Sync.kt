@@ -3,6 +3,7 @@ package dev.viper.meter
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.core.content.edit
 import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.google.android.gms.wearable.*
@@ -20,7 +21,7 @@ fun Context.save(item: DataItem) {
     val payload = map.getString(FORECAST_PAYLOAD) ?: map.getString(PAYLOAD) ?: return
     val prefs = getSharedPreferences("meter", 0)
     if (prefs.getString(PAYLOAD, null) == payload) return
-    prefs.edit().putString(PAYLOAD, payload).apply()
+    prefs.edit { putString(PAYLOAD, payload) }
     updates.value++
     TileService.getUpdater(this).requestUpdate(MeterTile::class.java)
     val labels = readings().map { it.label }.toSet()

@@ -366,22 +366,34 @@ private class QmLiquidGlassHostView(context: Context) : FrameLayout(context) {
 private class LiquidGlassSourceView(context: Context) : View(context) {
     var role: LiquidGlassSurfaceRole = LiquidGlassSurfaceRole.Hero
         set(value) {
+            if (field == value) return
             field = value
-            invalidate()
+            updateGradients()
         }
 
     var isDark: Boolean = false
         set(value) {
+            if (field == value) return
             field = value
-            invalidate()
+            updateGradients()
         }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    override fun onDraw(canvas: AndroidCanvas) {
-        super.onDraw(canvas)
-        val width = width.toFloat().coerceAtLeast(1f)
-        val height = height.toFloat().coerceAtLeast(1f)
+    private lateinit var base: LinearGradient
+    private lateinit var sheen: LinearGradient
+    private var leftLens: RadialGradient? = null
+    private var rightLens: RadialGradient? = null
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        updateGradients()
+    }
+
+    private fun updateGradients() {
+        if (width <= 0 || height <= 0) return
+        val width = width.toFloat()
+        val height = height.toFloat()
         val baseColors = if (isDark) {
             intArrayOf(
                 android.graphics.Color.rgb(28, 38, 54),
@@ -395,7 +407,7 @@ private class LiquidGlassSourceView(context: Context) : View(context) {
                 android.graphics.Color.rgb(241, 248, 255),
             )
         }
-        paint.shader = LinearGradient(
+        base = LinearGradient(
             0f,
             0f,
             width,
@@ -404,13 +416,8 @@ private class LiquidGlassSourceView(context: Context) : View(context) {
             floatArrayOf(0f, 0.52f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawRect(0f, 0f, width, height, paint)
-        if (role == LiquidGlassSurfaceRole.Navigation) {
-            drawLens(canvas, width * 0.22f, height * 0.34f, height * 0.66f, android.graphics.Color.argb(22, 93, 184, 255))
-            drawLens(canvas, width * 0.74f, height * 0.40f, height * 0.52f, android.graphics.Color.argb(16, 126, 244, 232))
-        }
         val sheenAlpha = if (isDark) 22 else if (role == LiquidGlassSurfaceRole.Hero) 76 else 78
-        paint.shader = LinearGradient(
+        sheen = LinearGradient(
             0f,
             0f,
             0f,
@@ -419,19 +426,39 @@ private class LiquidGlassSourceView(context: Context) : View(context) {
             android.graphics.Color.argb(0, 255, 255, 255),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawRect(0f, 0f, width, height * 0.56f, paint)
-        paint.shader = null
+        if (role == LiquidGlassSurfaceRole.Navigation) {
+            leftLens = RadialGradient(
+                width * 0.22f, height * 0.34f, height * 0.66f,
+                android.graphics.Color.argb(22, 93, 184, 255), android.graphics.Color.argb(0, 255, 255, 255),
+                Shader.TileMode.CLAMP,
+            )
+            rightLens = RadialGradient(
+                width * 0.74f, height * 0.40f, height * 0.52f,
+                android.graphics.Color.argb(16, 126, 244, 232), android.graphics.Color.argb(0, 255, 255, 255),
+                Shader.TileMode.CLAMP,
+            )
+        } else {
+            leftLens = null
+            rightLens = null
+        }
+        invalidate()
     }
 
-    private fun drawLens(canvas: AndroidCanvas, x: Float, y: Float, radius: Float, color: Int) {
-        paint.shader = RadialGradient(
-            x,
-            y,
-            radius,
-            color,
-            android.graphics.Color.argb(0, 255, 255, 255),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(x, y, radius, paint)
+    override fun onDraw(canvas: AndroidCanvas) {
+        super.onDraw(canvas)
+        if (width <= 0 || height <= 0) return
+        val width = width.toFloat()
+        val height = height.toFloat()
+        paint.shader = base
+        canvas.drawRect(0f, 0f, width, height, paint)
+        if (role == LiquidGlassSurfaceRole.Navigation) {
+            paint.shader = leftLens
+            canvas.drawCircle(width * 0.22f, height * 0.34f, height * 0.66f, paint)
+            paint.shader = rightLens
+            canvas.drawCircle(width * 0.74f, height * 0.40f, height * 0.52f, paint)
+        }
+        paint.shader = sheen
+        canvas.drawRect(0f, 0f, width, height * 0.56f, paint)
+        paint.shader = null
     }
 }

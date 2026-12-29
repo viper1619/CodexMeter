@@ -13,6 +13,7 @@ import com.kmnexus.codexmeter.domain.quota.QuotaWindowDisplayKind
 import com.kmnexus.codexmeter.providers.claude.dto.ClaudeUsageResponseDto
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.util.Locale
 
 object ClaudeUsageMapper {
     fun map(
@@ -112,7 +113,7 @@ object ClaudeUsageMapper {
             null, "" -> "$"
             else -> "$currency "
         }
-        fun money(cents: Double) = symbol + String.format("%.2f", cents / 100.0)
+        fun money(cents: Double) = symbol + String.format(Locale.ROOT, "%.2f", cents / 100.0)
         return "${money(usedCents)} / ${money(limitCents)}"
     }
 

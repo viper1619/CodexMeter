@@ -7,11 +7,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.kmnexus.codexmeter.MainActivity
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.domain.settings.NotificationPreferenceReader
@@ -128,7 +128,7 @@ class AndroidNotificationRenderer(
             }
             NotificationDestination.ExternalUrl -> Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse(metadata.externalUrl.orEmpty()),
+                metadata.externalUrl.orEmpty().toUri(),
             ).apply {
                 addCategory(Intent.CATEGORY_BROWSABLE)
             }

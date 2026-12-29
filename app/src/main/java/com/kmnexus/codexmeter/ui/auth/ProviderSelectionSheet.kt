@@ -36,7 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kmnexus.codexmeter.R
@@ -103,7 +104,7 @@ private fun ProviderSheetPanel(
     onProviderSelected: (ProviderId) -> Unit,
 ) {
     val providers = ProviderRegistry.personal
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -141,7 +142,7 @@ private fun ProviderSheetPanel(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = (screenHeightDp * 0.52f).dp)
+                .heightIn(max = windowHeight * 0.52f)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(CodexMeterSpacing.md),
         ) {

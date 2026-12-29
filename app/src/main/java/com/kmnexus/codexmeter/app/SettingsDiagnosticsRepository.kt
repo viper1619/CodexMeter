@@ -254,19 +254,12 @@ private class AndroidWorkManagerStatusReader(
         WorkManagerDiagnostics(
             periodicStatus = periodic.formatStatus(periodicName),
             periodicRunAttemptCount = periodic?.maxOfOrNull { it.runAttemptCount },
-            periodicNextScheduleAtMillis = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                periodic?.mapNotNull { info -> info.nextScheduleTimeMillis.takeIf { it != Long.MAX_VALUE } }
-                    ?.minOrNull()
-            } else {
-                null
-            },
-            periodicStopReason = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                periodic?.mapNotNull { info ->
-                    info.stopReason.takeIf { it != WorkInfo.STOP_REASON_NOT_STOPPED }
-                }?.firstOrNull()?.toString()
-            } else {
-                null
-            },
+            periodicNextScheduleAtMillis = periodic?.mapNotNull { info ->
+                info.nextScheduleTimeMillis.takeIf { it != Long.MAX_VALUE }
+            }?.minOrNull(),
+            periodicStopReason = periodic?.mapNotNull { info ->
+                info.stopReason.takeIf { it != WorkInfo.STOP_REASON_NOT_STOPPED }
+            }?.firstOrNull()?.toString(),
             onceStatus = "not_enqueued:quota_refresh_once",
         )
     }

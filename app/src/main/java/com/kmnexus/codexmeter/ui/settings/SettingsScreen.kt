@@ -118,7 +118,7 @@ fun SettingsRoute(
     val diagnosticsClipboardLabel = stringResource(R.string.settings_diagnostics_clipboard_label)
     var pendingPermissionTarget by remember { mutableStateOf<SettingsNotificationPermissionTarget?>(null) }
     var batteryOptimizationIgnored by remember { mutableStateOf(context.isIgnoringBatteryOptimizations()) }
-    // System dialog always returns RESULT_CANCELED; re-read PowerManager on return.
+    // Battery settings do not report the selection, so re-read PowerManager on return.
     val batteryOptimizationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) {
@@ -220,12 +220,12 @@ fun SettingsRoute(
         onBatteryOptimizationClick = {
             runCatching {
                 batteryOptimizationLauncher.launch(
-                    SettingsBatteryOptimizationTarget.requestExemptionIntent(context.packageName),
+                    SettingsBatteryOptimizationTarget.settingsIntent(),
                 )
             }
         },
     )
-    pendingPermissionTarget?.let {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && pendingPermissionTarget != null) {
         NotificationPermissionRationaleDialog(
             onConfirm = {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)

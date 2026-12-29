@@ -4,11 +4,13 @@ plugins {
 }
 android {
     namespace = "dev.viper.meter"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "dev.viper.codexmeter"
         minSdk = 30
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 2
         versionName = "1.1"
     }
@@ -28,11 +30,11 @@ android {
 }
 dependencies {
     implementation(project(":shared"))
-    implementation("com.google.guava:guava:33.4.8-android")
-    implementation(platform("androidx.compose:compose-bom:2026.05.01"))
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.wear.compose:compose-material:1.5.0")
-    implementation("androidx.wear.tiles:tiles:1.5.0")
-    implementation("androidx.wear.watchface:watchface-complications-data-source:1.2.1")
+    implementation(libs.guava)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.activity.compose)
+    implementation(libs.compose.foundation)
+    implementation(libs.wear.compose.material)
+    implementation(libs.wear.tiles)
+    implementation(libs.wear.complications)
 }

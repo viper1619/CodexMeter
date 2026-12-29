@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -81,7 +83,7 @@ internal fun AnimatedQuotaPercent(
 ) {
     val animatorsEnabled = rememberCodexMeterAnimatorsEnabled()
     var targetPercent by remember {
-        mutableStateOf(CodexMeterMotion.initialPercentTarget(percent, animatorsEnabled))
+        mutableIntStateOf(CodexMeterMotion.initialPercentTarget(percent, animatorsEnabled))
     }
     LaunchedEffect(percent, animatorsEnabled) {
         targetPercent = percent ?: 0
@@ -121,7 +123,7 @@ internal fun MotionQuotaRail(
     val animatorsEnabled = rememberCodexMeterAnimatorsEnabled()
     var previousPercent by remember { mutableStateOf<Int?>(null) }
     var targetFraction by remember {
-        mutableStateOf(CodexMeterMotion.initialProgressTarget(percent, animatorsEnabled))
+        mutableFloatStateOf(CodexMeterMotion.initialProgressTarget(percent, animatorsEnabled))
     }
     LaunchedEffect(percent, animatorsEnabled) {
         if (animatorsEnabled && previousPercent == null && percent != null) {

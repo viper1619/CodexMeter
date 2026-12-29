@@ -9,6 +9,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import androidx.core.graphics.createBitmap
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -23,7 +24,7 @@ internal object WidgetStatusGlowRenderer {
         val density = context.resources.displayMetrics.density.coerceAtLeast(1f)
         val width = max(1, (widthDp * density).roundToInt())
         val height = max(1, (heightDp * density).roundToInt())
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height)
         val canvas = Canvas(bitmap)
         val style = styleSpec(tone)
         val centerX = width / 2f

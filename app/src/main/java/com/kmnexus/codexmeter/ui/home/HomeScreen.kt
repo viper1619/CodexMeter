@@ -59,6 +59,8 @@ import com.kmnexus.codexmeter.domain.currency.CurrencyPreferenceReader
 import com.kmnexus.codexmeter.domain.model.LocalAccountId
 import com.kmnexus.codexmeter.domain.model.ProviderId
 import com.kmnexus.codexmeter.domain.settings.NotificationPreferenceReader
+import com.kmnexus.codexmeter.ui.components.LocalNetworkAccessPrompt
+import com.kmnexus.codexmeter.ui.components.rememberLocalNetworkAccess
 import com.kmnexus.codexmeter.ui.motion.rememberCodexMeterAnimatorsEnabled
 import com.kmnexus.codexmeter.ui.theme.CodexMeterShapes
 import com.kmnexus.codexmeter.ui.theme.CodexMeterSpacing
@@ -153,6 +155,9 @@ fun HomeScreen(
             onRefreshClick = onRefreshClick,
         )
 
+        if (uiState.account?.providerId?.value == "antigravity") {
+            LocalNetworkAccessPrompt(rememberLocalNetworkAccess())
+        }
         if (uiState.contentStatus != HomeContentStatus.Unauthenticated && uiState.accountChoices.size > 1) {
             HomeAccountSelector(
                 uiState = uiState,

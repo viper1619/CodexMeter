@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.animation.core.LinearEasing
@@ -39,6 +40,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -53,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.domain.theme.ThemeMode
@@ -119,7 +123,7 @@ private fun ThemeModeSegmentedControl(
             )
             Box(
                 modifier = Modifier
-                    .offset(x = indicatorOffset)
+                    .offset { IntOffset(indicatorOffset.roundToPx(), 0) }
                     .width(segmentWidth)
                     .height(48.dp)
                     .background(selectedColor, pillShape),
@@ -349,10 +353,11 @@ internal fun ThresholdSlider(
             style = MaterialTheme.typography.bodyMedium,
             color = color,
         )
+        val state = remember(valueRange) { SliderState(value.toFloat(), 0, valueRange) }
+        SideEffect { state.value = value.toFloat() }
         Slider(
-            value = value.toFloat(),
+            state = state,
             onValueChange = { onValueChange(it.toInt()) },
-            valueRange = valueRange,
             colors = SliderDefaults.colors(
                 thumbColor = Color.White,
                 activeTrackColor = color,

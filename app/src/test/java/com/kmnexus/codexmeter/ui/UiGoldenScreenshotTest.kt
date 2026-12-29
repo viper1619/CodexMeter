@@ -162,13 +162,13 @@ class UiGoldenScreenshotTest {
     private fun codexCards() = listOf(
         percentCard(
             windowId = "five_hour",
-            titleResId = R.string.home_quota_window_five_hour,
+            titleResId = quotaWindowLabelRes("five_hour", 5 * 60 * 60),
             usedPercent = 42,
             isPrimary = true,
         ),
         percentCard(
             windowId = "weekly",
-            titleResId = R.string.home_quota_window_weekly,
+            titleResId = quotaWindowLabelRes("weekly", 7 * 24 * 60 * 60),
             usedPercent = 18,
         ),
     )
