@@ -2,12 +2,36 @@
 
 Install the matching phone and watch APKs from the same build. The phone requires Android 12 or later and Google Play services. The watch requires Wear OS 3 or later. Open the phone app first, then open CodexMeter on the paired watch. The dashboard selects the most recently refreshed account per provider.
 
-## Connect accounts
+## Tested setup on Pixel Watch 5
 
-* **Codex** — Open Account, add Codex and complete device authorization in your browser. Use your passkey or security key when prompted. If device authorization is unavailable, keep your security settings in place. The watch shows Codex limits. Check ChatGPT Settings → Usage to confirm that your plan shares that allowance.
-* **Antigravity** — On Windows use Node.js 24 LTS and the [official Antigravity CLI](https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli). Sign in with agy and verify that `agy usage --json` reports Gemini percentages. The companion checks the project's build/tools/agy.exe first, then PATH.
-* Run **companion/Start.cmd** on the PC. If the machine has multiple network adapters, run `companion\Start.cmd 192.168.1.42` with its actual private IPv4 address. Keep the window open. The phone needs to reach the PC on TCP 38471 over your private network. In Account, select Antigravity and paste the full private pairing code. Pair again if the IP changes.
-* The pairing code grants read access to Gemini usage. Windows protects the persistent key with DPAPI in %LOCALAPPDATA%\CodexMeter.key. To revoke pairing, close the companion, remove that key and restart. The phone keeps the code in its encrypted session store. Provider credentials never go to the watch.
+This setup used a Windows PC, an Android phone and a Pixel Watch 5. Codex sign-in succeeded with Advanced Account Security enabled. Antigravity pairing succeeded by copying the complete code from the Windows companion into the phone.
+
+### Install the two APKs
+
+1. Install the phone APK on Android. Use the watch APK signed with the same key. See [Build and verify](#build-and-verify) for local builds.
+2. On the watch, open **Developer options → Wireless debugging → Pair new device**. Connect the PC and watch to the same Wi-Fi.
+3. From Android SDK Platform Tools, run `adb pair WATCH_IP:PAIRING_PORT` and enter the temporary code when prompted. Replace the placeholders with the values on the pairing screen.
+4. Run `adb devices -l`. The watch connected automatically in this setup. If it is missing, run `adb connect WATCH_IP:DEBUG_PORT` using the address on the main Wireless debugging screen. The pairing and connection ports can differ.
+5. Run `adb -s WATCH_SERIAL install -r "path/to/wear-release.apk"` using the serial from the device list and the actual APK path. Open CodexMeter on the watch. You can turn off wireless debugging after installation.
+
+### Connect Codex
+
+1. On the phone, open **Accounts → Add account → Codex** and follow the browser prompt.
+2. If Continue is disabled and OpenAI asks you to enable device code sign-in, open **ChatGPT on the web → Settings → Security**. Enable **Device code sign-in for Codex, Excel, PowerPoint, and Word**. Leave Advanced Account Security enabled.
+3. Return to CodexMeter and start a fresh Codex sign-in. Approve the code you just requested in your browser. The app initiates this flow, so you can skip the terminal command mentioned on the error page.
+4. Refresh the phone dashboard. Check ChatGPT **Settings → Usage** to confirm whether your plan shares the Codex allowance. A weekly-only account should show one weekly reading.
+
+See [OpenAI's device-code instructions](https://learn.chatgpt.com/docs/auth) for personal and managed accounts.
+
+### Pair Antigravity
+
+1. On Windows, use Node.js 24 LTS and the [official Antigravity CLI](https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli). The companion checks `build\tools\agy.exe` first, then PATH. Sign in through the CLI.
+2. Run [`agy usage --json`](https://antigravity.google/docs/cli/commands/usage/) or `.\build\tools\agy.exe usage --json` from the project folder. Check for Gemini percentages. The tested account returned five-hour and weekly limits for one shared Gemini group.
+3. Connect the phone and PC to the same private Wi-Fi. Run `companion\Start.cmd` and keep its window open. If it selects the wrong adapter, use `ipconfig` to find the Wi-Fi IPv4 address and run `companion\Start.cmd 192.168.1.42`, substituting that address.
+4. On the phone, open **Accounts → Add account → Antigravity**. Paste the **entire line** in the format `PC_IP:PRIVATE_KEY`, including the colon. Tap **Verify and Save**. The six-digit watch pairing code is only for ADB.
+5. Refresh Home and compare the readings with the CLI. If verification fails, check that the PC is awake, the companion is running and the phone can reach the PC on TCP 38471. Pair again if the PC address changes. Codex refresh works independently of this PC connection.
+
+Keep the pairing code private. It grants read access to Gemini usage. Windows protects the persistent key with DPAPI in `%LOCALAPPDATA%\CodexMeter.key`. To revoke pairing, close the companion, remove that key and restart. The phone keeps the code in its encrypted session store. Only quota readings and timestamps go to the watch.
 
 ## On the watch
 

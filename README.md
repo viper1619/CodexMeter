@@ -2,6 +2,8 @@
 
 This fork pairs an Android phone with a Wear OS watch for Codex and Google Antigravity quota monitoring. For installation, Windows pairing, security and build instructions, see the [Wear OS guide](WEAR.md).
 
+[Tested setup on Pixel Watch 5](WEAR.md#tested-setup-on-pixel-watch-5) · [Codex device-code sign-in](WEAR.md#connect-codex) · [Antigravity PC pairing](WEAR.md#pair-antigravity)
+
 ## Original upstream project
 
 <p align="center">
