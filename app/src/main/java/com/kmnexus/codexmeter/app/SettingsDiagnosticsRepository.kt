@@ -50,7 +50,7 @@ internal class SettingsDiagnosticsRepository(
     override suspend fun diagnosticsInput(): SettingsDiagnosticsInput {
         val selection = currentAccountReader.currentAccountSelection()
         val account = selection?.let { providerAccountDao.getById(it.localAccountId.value) }
-        val accountMatchesSelection = account != null && account.providerId == selection?.providerId?.value
+        val accountMatchesSelection = account != null && account.providerId == selection.providerId.value
         val selectedProviderId = selection?.providerId?.value ?: CODEX_PROVIDER_ID
         val selectedLocalAccountId = selection?.localAccountId?.value
         val latestSnapshot = if (accountMatchesSelection && selectedLocalAccountId != null) {

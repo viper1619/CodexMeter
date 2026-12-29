@@ -266,7 +266,7 @@ class CurrentQuotaNotificationPublisherTest {
             ),
         )
 
-        runCatching {
+        val result = runCatching {
             publisher.publishAccountEffects(
                 state(
                     usedPercent = 92,
@@ -275,6 +275,7 @@ class CurrentQuotaNotificationPublisherTest {
             )
         }
 
+        assertEquals("later request failed", result.exceptionOrNull()?.message)
         assertEquals(listOf(NotificationChannels.QUOTA_ALERTS_CHANNEL_ID), sink.postedChannels)
         assertEquals(10.0, alertStateStore.markedKeys.single().threshold, 0.0)
     }

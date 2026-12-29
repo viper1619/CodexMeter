@@ -14,8 +14,10 @@ import com.kmnexus.codexmeter.domain.refresh.RefreshTrigger
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MultiAccountRefreshRunnerTest {
@@ -42,6 +44,39 @@ class MultiAccountRefreshRunnerTest {
             setOf("local-active", "local-reauth"),
             provider.refreshedAccountIds.toSet(),
         )
+    }
+
+    @Test
+    fun cancelledExchangeRateRefreshStopsBeforeProviderRequests() = runTest {
+        val provider = RecordingRefreshProvider()
+        val cancellation = CancellationException("refresh cancelled")
+        val runner = MultiAccountRefreshRunner(
+            refreshCoordinator = coordinator(provider),
+            exchangeRateRefresher = ExchangeRateRefresher { throw cancellation },
+        )
+
+        val result = runCatching {
+            runner.refresh(listOf(account("local", AccountStatus.Active)), RefreshTrigger.Manual)
+        }
+
+        val failure = result.exceptionOrNull()
+        assertTrue(failure is CancellationException)
+        // Coroutine stack-trace recovery may wrap the original cancellation.
+        assertTrue(failure === cancellation || failure?.cause === cancellation)
+        assertEquals(emptyList<String>(), provider.refreshedAccountIds)
+    }
+
+    @Test
+    fun unavailableExchangeRatesStillAllowQuotaRefresh() = runTest {
+        val provider = RecordingRefreshProvider()
+        val runner = MultiAccountRefreshRunner(
+            refreshCoordinator = coordinator(provider),
+            exchangeRateRefresher = ExchangeRateRefresher { error("rates unavailable") },
+        )
+
+        runner.refresh(listOf(account("local", AccountStatus.Active)), RefreshTrigger.Manual)
+
+        assertEquals(listOf("local"), provider.refreshedAccountIds)
     }
 
     private fun coordinator(provider: RefreshProvider): RefreshCoordinator =

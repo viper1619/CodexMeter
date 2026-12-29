@@ -3,6 +3,7 @@ package com.kmnexus.codexmeter.refresh
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.kmnexus.codexmeter.core.concurrency.runBestEffort
 import com.kmnexus.codexmeter.domain.model.ProviderAccount
 import com.kmnexus.codexmeter.domain.refresh.RefreshTrigger
 import kotlinx.coroutines.async
@@ -74,7 +75,7 @@ class MultiAccountRefreshRunner(
         accounts: List<ProviderAccount>,
         trigger: RefreshTrigger,
     ): List<RefreshResult> = coroutineScope {
-        runCatching { exchangeRateRefresher.refreshExchangeRates() }
+        runBestEffort { exchangeRateRefresher.refreshExchangeRates() }
         val semaphore = Semaphore(parallelism)
         accounts
             .map { account ->

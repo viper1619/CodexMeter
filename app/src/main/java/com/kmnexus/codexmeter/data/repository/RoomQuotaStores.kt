@@ -2,6 +2,8 @@ package com.kmnexus.codexmeter.data.repository
 
 import androidx.room.withTransaction
 import com.kmnexus.codexmeter.core.concurrency.VersionedStateGuard
+import com.kmnexus.codexmeter.core.concurrency.rollbackStep
+import com.kmnexus.codexmeter.core.concurrency.runBestEffort
 import com.kmnexus.codexmeter.data.local.dao.ProviderAccountDao
 import com.kmnexus.codexmeter.data.local.dao.QuotaSnapshotDao
 import com.kmnexus.codexmeter.data.local.dao.RefreshAttemptDao
@@ -152,7 +154,7 @@ class RoomCodexSessionImportPersistence(
                 )
             }
         } catch (throwable: Throwable) {
-            cleanupOuterFailure(staged = staged, state = state)
+            throwable.cleanupOuterFailure(staged = staged, state = state)
             throw throwable
         }
     }
@@ -181,7 +183,7 @@ class RoomCodexSessionImportPersistence(
             sessionStore.save(stagingEnvelope)
         } catch (throwable: Throwable) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                runCatching {
+                throwable.rollbackStep {
                     sessionStore.delete(
                         providerId = stagingEnvelope.providerId,
                         localAccountId = stagingKey,
@@ -208,13 +210,6 @@ class RoomCodexSessionImportPersistence(
         val nowMatch = findProviderAccount(account)
             ?.takeIf { !it.status.equals(AccountStatus.Deleted.name, ignoreCase = true) }
         if (shouldDiscardCommit(preMatch, nowMatch, request.allowNewRow, request.expectedLocalAccountId)) {
-            runCatching {
-                sessionStore.delete(
-                    providerId = staged.stagingEnvelope.providerId,
-                    localAccountId = staged.stagingKey,
-                )
-            }
-            state.consumedStagingKey = null
             error(
                 "Import discarded: account ${staged.stagedAccount.localAccountId.value} " +
                     "was deleted while the credential was being validated",
@@ -232,13 +227,14 @@ class RoomCodexSessionImportPersistence(
             snapshot = request.snapshot.copyForAccount(committedAccount),
         )
 
-        runCatching {
+        // Keep the staging key available for cleanup if deletion or a later commit step fails.
+        runBestEffort {
             sessionStore.delete(
                 providerId = staged.stagingEnvelope.providerId,
                 localAccountId = staged.stagingKey,
             )
+            state.consumedStagingKey = null
         }
-        state.consumedStagingKey = null
         val previousEnvelopeAtFinalKey = sessionStore.load(
             providerId = committedEnvelope.providerId,
             localAccountId = committedEnvelope.localAccountId,
@@ -292,11 +288,11 @@ class RoomCodexSessionImportPersistence(
             }
         } catch (throwable: Throwable) {
             if (selectionWritten) {
-                runCatching {
+                throwable.rollbackStep {
                     currentAccountStore.updateCurrentAccountSelection(previousSelection)
                 }
             }
-            compensateOwnedEnvelopeWrite(
+            throwable.compensateOwnedEnvelopeWrite(
                 committedEnvelope = committed.sessionEnvelope,
                 previousEnvelopeAtFinalKey = previousEnvelopeAtFinalKey,
             )
@@ -305,13 +301,13 @@ class RoomCodexSessionImportPersistence(
         }
     }
 
-    private suspend fun cleanupOuterFailure(
+    private suspend fun Throwable.cleanupOuterFailure(
         staged: StagedImport,
         state: GuardedCommitState,
     ) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             state.consumedStagingKey?.let { key ->
-                runCatching {
+                rollbackStep {
                     sessionStore.delete(
                         providerId = staged.stagingEnvelope.providerId,
                         localAccountId = key,
@@ -349,11 +345,11 @@ class RoomCodexSessionImportPersistence(
         var compensationBaselineValid: Boolean = false,
     )
 
-    private suspend fun compensateOwnedEnvelopeWrite(
+    private suspend fun Throwable.compensateOwnedEnvelopeWrite(
         committedEnvelope: ProviderSessionEnvelope,
         previousEnvelopeAtFinalKey: ProviderSessionEnvelope?,
     ) {
-        runCatching {
+        rollbackStep {
             val current = sessionStore.load(
                 providerId = committedEnvelope.providerId,
                 localAccountId = committedEnvelope.localAccountId,

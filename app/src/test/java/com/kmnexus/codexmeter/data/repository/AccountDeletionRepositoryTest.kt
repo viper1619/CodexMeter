@@ -301,6 +301,32 @@ class AccountDeletionRepositoryTest {
         }
     }
 
+    @Test
+    fun failedWidgetRollbackPreservesDeleteErrorAndRestoresSessionAndSelection() = runTest {
+        val deletion = IllegalStateException("local delete failed")
+        val rollback = IllegalStateException("widget restore failed")
+        val sessionStore = FakeSecureSessionStore()
+        sessionStore.save(sessionEnvelope(localAccountId = "target"))
+        withRepository(
+            sessionStore = sessionStore,
+            deletedAccountStateCleaner = RecordingDeletedAccountStateCleaner(rollback),
+            localDataDeleter = ThrowingAccountLocalDataDeleter(deletion),
+        ) { db, _, repository ->
+            seedAccountGraph(db, localAccountId = "target")
+            val previous = selection(localAccountId = "target")
+            repository.currentAccountStore.updateCurrentAccountSelection(previous)
+
+            val failure = runCatching {
+                repository.deleteAccount(providerId = ProviderId("codex"), localAccountId = LocalAccountId("target"))
+            }.exceptionOrNull()
+
+            assertEquals(deletion, failure)
+            assertEquals(listOf(rollback), deletion.suppressed.toList())
+            assertNotNull(sessionStore.load(providerId = "codex", localAccountId = "target"))
+            assertEquals(previous, repository.currentAccountStore.currentAccountSelection())
+        }
+    }
+
     private suspend fun withRepository(
         sessionStore: SecureSessionStore = FakeSecureSessionStore(),
         currentAccountStore: CurrentAccountStore = InMemoryCurrentAccountStore(),
@@ -371,44 +397,6 @@ class AccountDeletionRepositoryTest {
         createdAt = 1_779_408_000_000L,
         updatedAt = 1_779_408_000_000L,
         lastSuccessfulRefreshAt = null,
-    )
-
-    private fun quotaSnapshot(localAccountId: String) = QuotaSnapshotEntity(
-        snapshotId = "snapshot-$localAccountId",
-        providerId = "codex",
-        localAccountId = localAccountId,
-        providerAccountId = "provider-$localAccountId",
-        fetchedAt = 1_779_408_000_000L,
-        source = "manualRefresh",
-        planType = "team",
-        windowsJson = "[]",
-        creditsJson = null,
-        responseDigest = "digest",
-    )
-
-    private fun refreshAttempt(localAccountId: String) = RefreshAttemptEntity(
-        attemptId = "attempt-$localAccountId",
-        providerId = "codex",
-        localAccountId = localAccountId,
-        trigger = "manualRefresh",
-        startedAt = 1_779_408_000_000L,
-        finishedAt = 1_779_408_001_000L,
-        status = "success",
-        errorCode = null,
-        httpStatus = null,
-        retryable = null,
-        userActionRequired = null,
-        diagnosticsDigest = "digest",
-    )
-
-    private fun alertState(localAccountId: String) = AlertStateEntity(
-        alertStateId = "alert-$localAccountId",
-        providerId = "codex",
-        localAccountId = localAccountId,
-        windowId = "five_hour",
-        threshold = 90.0,
-        resetAt = "2026-05-22T05:00:00Z",
-        lastNotifiedAt = "2026-05-22T02:00:00Z",
     )
 
     private fun sessionEnvelope(localAccountId: String): ProviderSessionEnvelope =
@@ -486,7 +474,9 @@ class AccountDeletionRepositoryTest {
         }
     }
 
-    private class RecordingDeletedAccountStateCleaner : DeletedAccountStateCleaner {
+    private class RecordingDeletedAccountStateCleaner(
+        private val restoreFailure: Exception? = null,
+    ) : DeletedAccountStateCleaner {
         val clearedAccounts = mutableListOf<CurrentAccountSelection>()
         val restoredAccounts = mutableListOf<CurrentAccountSelection>()
 
@@ -500,6 +490,7 @@ class AccountDeletionRepositoryTest {
             )
             clearedAccounts += selection
             return DeletedAccountStateCleanup {
+                restoreFailure?.let { throw it }
                 restoredAccounts += selection
             }
         }
@@ -527,3 +518,41 @@ class AccountDeletionRepositoryTest {
         }
     }
 }
+
+private fun quotaSnapshot(localAccountId: String) = QuotaSnapshotEntity(
+    snapshotId = "snapshot-$localAccountId",
+    providerId = "codex",
+    localAccountId = localAccountId,
+    providerAccountId = "provider-$localAccountId",
+    fetchedAt = 1_779_408_000_000L,
+    source = "manualRefresh",
+    planType = "team",
+    windowsJson = "[]",
+    creditsJson = null,
+    responseDigest = "digest",
+)
+
+private fun refreshAttempt(localAccountId: String) = RefreshAttemptEntity(
+    attemptId = "attempt-$localAccountId",
+    providerId = "codex",
+    localAccountId = localAccountId,
+    trigger = "manualRefresh",
+    startedAt = 1_779_408_000_000L,
+    finishedAt = 1_779_408_001_000L,
+    status = "success",
+    errorCode = null,
+    httpStatus = null,
+    retryable = null,
+    userActionRequired = null,
+    diagnosticsDigest = "digest",
+)
+
+private fun alertState(localAccountId: String) = AlertStateEntity(
+    alertStateId = "alert-$localAccountId",
+    providerId = "codex",
+    localAccountId = localAccountId,
+    windowId = "five_hour",
+    threshold = 90.0,
+    resetAt = "2026-05-22T05:00:00Z",
+    lastNotifiedAt = "2026-05-22T02:00:00Z",
+)

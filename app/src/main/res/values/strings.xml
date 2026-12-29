@@ -390,4 +390,5 @@
     <string name="meter_lan_denied">Allow Nearby devices in app permissions, then return to CodexMeter.</string>
     <string name="meter_lan_allow">Allow local network access</string>
     <string name="meter_lan_settings">Open app settings</string>
+    <string name="settings_launch_failed">This device could not open the requested page.</string>
 </resources>

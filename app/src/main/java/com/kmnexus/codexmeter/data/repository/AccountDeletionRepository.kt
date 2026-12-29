@@ -2,6 +2,8 @@ package com.kmnexus.codexmeter.data.repository
 
 import androidx.room.withTransaction
 import com.kmnexus.codexmeter.core.concurrency.VersionedStateGuard
+import com.kmnexus.codexmeter.core.concurrency.rollbackStep
+import com.kmnexus.codexmeter.core.concurrency.runBestEffort
 import com.kmnexus.codexmeter.data.local.db.CodexMeterDatabase
 import com.kmnexus.codexmeter.data.preferences.CurrentAccountSelection
 import com.kmnexus.codexmeter.data.preferences.CurrentAccountStore
@@ -86,7 +88,7 @@ class AccountDeletionRepository(
             } else {
                 null
             }
-            compensateDeleteFailure(
+            throwable.compensateDeleteFailure(
                 DeleteCompensationContext(
                     providerId = providerValue,
                     localAccountId = localValue,
@@ -104,12 +106,12 @@ class AccountDeletionRepository(
         )
     }
 
-    private suspend fun compensateDeleteFailure(context: DeleteCompensationContext) {
+    private suspend fun Throwable.compensateDeleteFailure(context: DeleteCompensationContext) {
         context.deletedAccountStateCleanup?.let { cleanup ->
-            runCatching { cleanup.restore() }
+            rollbackStep { cleanup.restore() }
         }
         context.sessionBeforeDelete?.let { envelopeBeforeDelete ->
-            runCatching {
+            rollbackStep {
                 notificationTargetBoundary.serialize {
                     val current = secureSessionStore.load(
                         providerId = context.providerId,
@@ -122,7 +124,7 @@ class AccountDeletionRepository(
             }
         }
         context.selectionRollback?.let { rollback ->
-            runCatching {
+            rollbackStep {
                 notificationTargetBoundary.serialize {
                     val current = currentAccountStore.currentAccountSelection()
                     if (current == rollback.nextSelection) {
@@ -151,7 +153,7 @@ class AccountDeletionRepository(
         localAccountId: LocalAccountId,
     ) {
         val store = notificationPreferenceStore ?: return
-        runCatching {
+        runBestEffort {
             notificationTargetBoundary.serialize {
                 val preferences = store.notificationPreferences()
                 val bound = preferences.persistentNotificationAccount

@@ -2,6 +2,7 @@ package com.kmnexus.codexmeter.domain.auth
 
 import androidx.room.withTransaction
 import com.kmnexus.codexmeter.core.concurrency.VersionedStateGuard
+import com.kmnexus.codexmeter.core.concurrency.rollbackStep
 import com.kmnexus.codexmeter.data.local.dao.ProviderAccountDao
 import com.kmnexus.codexmeter.data.local.dao.QuotaSnapshotDao
 import com.kmnexus.codexmeter.data.local.db.CodexMeterDatabase
@@ -214,10 +215,10 @@ class SessionLoginUseCase(
         }
         commitResult.exceptionOrNull()?.let { throwable ->
             if (selectionWritten) {
-                runCatching { currentAccountStore.updateCurrentAccountSelection(previousSelection) }
+                throwable.rollbackStep { currentAccountStore.updateCurrentAccountSelection(previousSelection) }
             }
             if (envelopeWritten && store != null) {
-                runCatching {
+                throwable.rollbackStep {
                     if (previousEnvelope == null) {
                         store.delete(
                             providerId = envelope.providerId,

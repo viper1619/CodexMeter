@@ -390,4 +390,5 @@
     <string name="meter_lan_denied">请在应用权限中允许访问附近的设备，然后返回 CodexMeter。</string>
     <string name="meter_lan_allow">允许访问本地网络</string>
     <string name="meter_lan_settings">打开应用设置</string>
+    <string name="settings_launch_failed">此设备无法打开所请求的页面。</string>
 </resources>

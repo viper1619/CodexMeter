@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.kmnexus.codexmeter.BuildConfig
 import com.kmnexus.codexmeter.R
+import com.kmnexus.codexmeter.core.concurrency.runBestEffort
 import com.kmnexus.codexmeter.domain.account.AccountListUseCase
 import com.kmnexus.codexmeter.domain.account.NoopAccountListUseCase
 import com.kmnexus.codexmeter.domain.diagnostics.DiagnosticsRedactor
@@ -635,10 +636,7 @@ class SettingsViewModel(
                         AppVersionComparator.isRemoteVersionNewer(currentVersionName, it.versionName)
                     }
                     if (available == null && prefs.availableUpdate != null) {
-                        runCatching {
-                            updatePrefsStoreWriteVersion += 1
-                            updatePreferenceStore.setAvailableUpdate(null)
-                        }
+                        cacheAvailableUpdate(null)
                     }
                     update { state ->
                         state.copy(
@@ -769,19 +767,16 @@ class SettingsViewModel(
             }
             update { state -> state.copy(update = result.toSettingsUpdateUi(state.update)) }
             when (result) {
-                is AppUpdateCheckResult.UpdateAvailable ->
-                    runCatching {
-                        updatePrefsStoreWriteVersion += 1
-                        updatePreferenceStore.setAvailableUpdate(result.update)
-                    }
-                AppUpdateCheckResult.UpToDate ->
-                    runCatching {
-                        updatePrefsStoreWriteVersion += 1
-                        updatePreferenceStore.setAvailableUpdate(null)
-                    }
+                is AppUpdateCheckResult.UpdateAvailable -> cacheAvailableUpdate(result.update)
+                AppUpdateCheckResult.UpToDate -> cacheAvailableUpdate(null)
                 else -> Unit
             }
         }
+    }
+
+    private suspend fun cacheAvailableUpdate(available: AppUpdateInfo?) {
+        updatePrefsStoreWriteVersion += 1
+        runBestEffort { updatePreferenceStore.setAvailableUpdate(available) }
     }
 
     fun dismissPendingUpdate() {
@@ -795,7 +790,7 @@ class SettingsViewModel(
         update { state -> state.copy(update = state.update.copy(autoCheckEnabled = enabled)) }
         updateCheckScheduler.setAutoCheckEnabled(enabled)
         viewModelScope.launch {
-            runCatching { updatePreferenceStore.setAutoCheckEnabled(enabled) }
+            runBestEffort { updatePreferenceStore.setAutoCheckEnabled(enabled) }
         }
     }
 
@@ -803,7 +798,7 @@ class SettingsViewModel(
         updatePrefsStoreWriteVersion += 1
         update { state -> state.copy(update = state.update.copy(notifyOnUpdateEnabled = enabled)) }
         viewModelScope.launch {
-            runCatching { updatePreferenceStore.setNotifyOnUpdateEnabled(enabled) }
+            runBestEffort { updatePreferenceStore.setNotifyOnUpdateEnabled(enabled) }
         }
     }
 

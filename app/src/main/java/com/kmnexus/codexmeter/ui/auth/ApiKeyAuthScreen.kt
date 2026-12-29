@@ -17,15 +17,20 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,8 +44,6 @@ import androidx.compose.ui.res.stringResource
 import com.kmnexus.codexmeter.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kmnexus.codexmeter.domain.model.ProviderId
 import com.kmnexus.codexmeter.providers.ProviderRegistry
@@ -68,9 +71,9 @@ fun ApiKeyAuthScreen(
 ) {
     val access = rememberLocalNetworkAccess()
     val config = remember(providerId) { ProviderRegistry.configFor(providerId) }
-    var apiKey by remember { mutableStateOf("") }
+    val apiKey = remember(providerId) { TextFieldState() }
     var label by remember { mutableStateOf("") }
-    var keyVisible by remember { mutableStateOf(false) }
+    var keyVisible by remember(providerId) { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var selectedRegion by remember(providerId) { mutableStateOf(regions.firstOrNull()) }
@@ -78,14 +81,17 @@ fun ApiKeyAuthScreen(
     val verificationFailed = stringResource(R.string.auth_verification_failed)
     val unexpectedError = stringResource(R.string.auth_error_unexpected)
 
+    LaunchedEffect(apiKey.text) { errorMessage = null }
+
     fun doImport() {
-        if (apiKey.isBlank() || isLoading) return
+        if (apiKey.text.isBlank() || isLoading) return
         isLoading = true
         errorMessage = null
         scope.launch {
             try {
-                val result = onImportApiKey(apiKey, label.ifBlank { null }, selectedRegion?.apiBaseUrl)
+                val result = onImportApiKey(apiKey.text.toString(), label.ifBlank { null }, selectedRegion?.apiBaseUrl)
                 if (result.isSuccess) {
+                    apiKey.clearText()
                     onSaved()
                 } else {
                     errorMessage = result.exceptionOrNull()?.message ?: verificationFailed
@@ -178,27 +184,16 @@ fun ApiKeyAuthScreen(
 
             Spacer(modifier = Modifier.height(CodexMeterSpacing.xl))
 
-            OutlinedTextField(
-                value = apiKey,
-                onValueChange = {
-                    apiKey = it
-                    errorMessage = null
-                },
+            OutlinedSecureTextField(
+                state = apiKey,
                 label = { Text(stringResource(R.string.auth_api_key_field)) },
-                placeholder = { Text("sk-…") },
-                singleLine = true,
-                visualTransformation = if (keyVisible) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
+                textObfuscationMode = if (keyVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
+                    autoCorrectEnabled = false,
                 ),
-                keyboardActions = KeyboardActions(
-                    onDone = { doImport() },
-                ),
+                onKeyboardAction = { doImport() },
                 trailingIcon = {
                     TextButton(onClick = { keyVisible = !keyVisible }) {
                         Text(
@@ -242,7 +237,7 @@ fun ApiKeyAuthScreen(
 
             Button(
                 onClick = { doImport() },
-                enabled = apiKey.isNotBlank() && !isLoading,
+                enabled = apiKey.text.isNotBlank() && !isLoading,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 shape = CodexMeterShapes.md,
             ) {

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.kmnexus.codexmeter.R
+import com.kmnexus.codexmeter.core.concurrency.runBestEffort
 import com.kmnexus.codexmeter.domain.account.AccountDeleteUseCase
 import com.kmnexus.codexmeter.domain.account.AccountListUseCase
 import com.kmnexus.codexmeter.domain.account.AccountRenameUseCase
@@ -254,7 +255,7 @@ class AccountViewModel(
         publishState()
         viewModelScope.launch {
             try {
-                runCatching { refreshAllUseCase.refreshAll() }
+                runBestEffort { refreshAllUseCase.refreshAll() }
                 loadAccounts()
             } finally {
                 isRefreshing = false

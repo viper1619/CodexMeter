@@ -1,5 +1,6 @@
 package com.kmnexus.codexmeter.core.network
 
+import com.kmnexus.codexmeter.core.concurrency.runBestEffort
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URLDecoder
@@ -53,7 +54,7 @@ class LoopbackCallbackServer(
     }
 
     fun close() {
-        runCatching { serverSocket?.close() }
+        runBestEffort { serverSocket?.close() }
         serverSocket = null
     }
 
@@ -63,7 +64,7 @@ class LoopbackCallbackServer(
         } else {
             "<html><body><h3>Login failed</h3><p>Please try again in CodexMeter.</p></body></html>"
         }
-        runCatching {
+        runBestEffort {
             client.getOutputStream().bufferedWriter().apply {
                 write("HTTP/1.1 200 OK\r\n")
                 write("Content-Type: text/html; charset=utf-8\r\n")
