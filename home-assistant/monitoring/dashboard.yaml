@@ -1,0 +1,116 @@
+title: CodexMeter
+views:
+  - title: Usage remaining
+    path: overview
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Codex · Weekly
+            heading_style: title
+            icon: mdi:code-braces
+          - type: gauge
+            entity: sensor.codexmeter_codex_weekly_remaining
+            name: Remaining
+            needle: true
+            min: 0
+            max: 100
+            severity: &severity
+              red: 0
+              yellow: 11
+              green: 31
+          - type: markdown
+            stem: codexmeter_codex_weekly
+            content: &outlook |
+              {% set s = 'sensor.' ~ config.stem %}
+              {% set left = states(s ~ '_remaining') %}
+              {% set rate = states(s ~ '_burn_rate') %}
+              {% set reset = as_timestamp(states(s ~ '_next_reset'), none) %}
+              {% set end = as_timestamp(states(s ~ '_projected_depletion'), none) %}
+              {% set seen = as_timestamp(states(s ~ '_last_reading'), none) %}
+              {% set stamp = as_timestamp(now()) %}
+              {% set weekly = config.stem.endswith('_weekly') %}
+              {% set risk = is_state('binary_sensor.' ~ config.stem ~ '_depletion_risk', 'on') %}
+              {% if not is_number(left) or not seen or stamp - seen >= 1800 or (reset and reset <= stamp) %}
+              **Waiting for a fresh reading**
+
+              Refresh CodexMeter on your phone or watch.
+              {% else %}
+              {% if left | int == 0 %}
+              **Allowance used**
+              {% elif end and end > stamp %}
+              **{{ 'At risk' if risk else 'Close to reset' }}** · May run out {{ end | timestamp_custom('%a, %b %-d at %-I:%M %p') }}
+              {% elif risk or (end and end <= stamp) %}
+              **Refresh to update the forecast**
+              {% elif not is_number(rate) %}
+              **Gathering history**
+              {% elif not reset %}
+              **Reset time unknown**
+              {% else %}
+              **On track to reset**
+              {% endif %}
+
+              **Pace** · {{ ((rate | float * (24 if weekly else 1)) | round(2) | string ~ (' points/day' if weekly else ' points/hour')) if is_number(rate) else 'Pending' }}
+
+              {% if reset %}
+              {% set minutes = ((reset - stamp) / 60) | round(0, 'ceil') | int %}
+              **Resets in** · {% if minutes >= 1440 %}{{ minutes // 1440 }}d {% endif %}{{ minutes % 1440 // 60 }}h {{ minutes % 60 }}m
+              <br>{{ reset | timestamp_custom('%a, %b %-d at %-I:%M %p') }}
+              {% else %}
+              **Reset** · Pending
+              {% endif %}
+
+              Updated {{ relative_time(as_datetime(seen)) }} ago
+              {% endif %}
+          - type: history-graph
+            title: Last 7 days
+            hours_to_show: 168
+            entities:
+              - entity: sensor.codexmeter_codex_weekly_remaining
+                name: Codex weekly
+      - type: grid
+        cards:
+          - type: heading
+            heading: Antigravity · Gemini 5h
+            heading_style: title
+            icon: mdi:timer-outline
+          - type: gauge
+            entity: sensor.codexmeter_antigravity_gemini_5h_remaining
+            name: Remaining
+            needle: true
+            min: 0
+            max: 100
+            severity: *severity
+          - type: markdown
+            stem: codexmeter_antigravity_gemini_5h
+            content: *outlook
+          - type: history-graph
+            title: Last 12 hours
+            hours_to_show: 12
+            entities:
+              - entity: sensor.codexmeter_antigravity_gemini_5h_remaining
+                name: Gemini 5h
+      - type: grid
+        cards:
+          - type: heading
+            heading: Antigravity · Gemini weekly
+            heading_style: title
+            icon: mdi:calendar-week
+          - type: gauge
+            entity: sensor.codexmeter_antigravity_gemini_weekly_remaining
+            name: Remaining
+            needle: true
+            min: 0
+            max: 100
+            severity: *severity
+          - type: markdown
+            stem: codexmeter_antigravity_gemini_weekly
+            content: *outlook
+          - type: history-graph
+            title: Last 7 days
+            hours_to_show: 168
+            entities:
+              - entity: sensor.codexmeter_antigravity_gemini_weekly_remaining
+                name: Gemini weekly

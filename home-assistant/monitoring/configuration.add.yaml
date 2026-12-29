@@ -1,0 +1,13 @@
+codexmeter:
+  export_metrics: true
+
+automation codexmeter: !include codexmeter/alerts.yaml
+
+lovelace:
+  dashboards:
+    codexmeter-usage:
+      mode: yaml
+      title: CodexMeter
+      icon: mdi:gauge
+      show_in_sidebar: true
+      filename: codexmeter/dashboard.yaml

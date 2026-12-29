@@ -12,6 +12,7 @@
 | `04-webview-and-loopback-auth.md` | Claude/Antigravity OAuth 拦截、回环回调 | `error` 参数优先于 `code+state`；`127.0.0.1` 回调在 WebView 内拦截 |
 | `05-widget-and-notifications.md` | Glance Widget 尺寸变体、低噪通知 | 4 种尺寸变体；通知按 `(账号,窗口,resetAt,threshold)` 去重 |
 | `06-diagnostics-and-redaction.md` | 诊断导出脱敏 | `DiagnosticsRedactor` 是唯一出口；复制前统一过脱敏器 |
+| [07-home-assistant.md](07-home-assistant.md) | Wear OS 分支本地监控 | 推送额度、去重告警、Prometheus 与 Grafana |
 
 ## 每份文档固定四节
 

@@ -1,5 +1,7 @@
 # CodexMeter PRD
 
+Wear OS 分支支持可选的 [Home Assistant 用量看板与告警](../home-assistant/monitoring/README.md)。用户可查看 Codex 和 Antigravity 的剩余额度、速率、重置倒计时与预测。Grafana 可展示 Prometheus 采集的历史趋势。
+
 ## 1. 基本信息
 
 - 项目目录：`codexbar-apk`

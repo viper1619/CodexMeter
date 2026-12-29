@@ -963,3 +963,7 @@ MVP 可以先用 Material 3 theme + 项目内 token object，不需要引入复�
 - [ ] emulator 上完成 App 首页、3×1 Widget、4×1 Widget、3×2 Widget、4×2 Widget 截图验收。
 - [ ] Widget 配置页支持多窗口字段选择（最多 4 个），账号列表可滚动。
 - [ ] 通知只作为辅助表面，不承担主体验。
+
+## Wear OS 分支的 Home Assistant 看板
+
+每个窗口显示剩余百分比、文字预测、速率和本地重置时间。周额度按天显示速率，五小时额度按小时显示。缺少样本时显示等待状态。Grafana 对比各窗口时，速率统一为每小时消耗的百分点。

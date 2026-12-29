@@ -58,6 +58,12 @@ The optional local integration receives the phone's quota readings directly. The
 
 All Home Assistant rates use percentage points per hour. Forecast entities can be unknown while history accumulates or when no depletion is predicted. Readings become unavailable after 30 minutes or at reset. The integration repopulates on the next phone update after a Home Assistant restart. Select **Disconnect** on the phone to stop sending data. Remove and re-add the integration to rotate the pairing key.
 
+### Dashboard, alerts and Grafana
+
+See the [monitoring guide](home-assistant/monitoring/README.md) for the optional sidebar dashboard, two automations and ten Grafana panels. The tested Synology setup used an existing node exporter and a private Docker link between Grafana and Prometheus. After a watch refresh, all three balances matched in Home Assistant and Prometheus. Every Grafana query returned data through the provisioned source.
+
+Open **CodexMeter → Usage remaining** for pace, reset countdowns and forecasts. Home Assistant posts one early warning per window in the notification panel. A confirmed refill replaces it. A moving five-hour deadline alone stays quiet. Phone alerts are independent.
+
 ### One-time configuration import for Home Assistant Container
 
 On a host-networked Synology installation, you can register the integration during the installation restart. Copy the integration folder as above. Back up `configuration.yaml`, then add this top-level block using the Home Assistant host's own private IPv4 address.

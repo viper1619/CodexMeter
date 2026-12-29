@@ -9,3 +9,4 @@
 | [ADR-0003](0003-antigravity-cloudcode-pa-and-proto3-quota-semantics.md) | Antigravity Cloud Code PA 与 proto3 额度语义 | 已生效 | `daily-cloudcode-pa` 主路径、回退链、proto3 默认值省略即耗尽 |
 | [ADR-0004](0004-provider-auth-and-token-rotation-tradeoffs.md) | Provider 认证与令牌轮换约束 | 已生效 | Codex device-code、xAI 单次不重试、Claude 交换端、WebView 兼容与厂商接口怪癖 |
 | [ADR-0005](0005-widget-glance-rendering-and-size-breakpoints.md) | Glance 微件渲染与尺寸断点 | 已生效 | 位图光条、Responsive 断点间距、按账号独立投影、暗色导航回退 |
+| [ADR-0006](0006-home-assistant-metrics.md) | Home Assistant 本地监控 | Wear OS 分支 | 窗口事件、指标隔离与过期处理 |

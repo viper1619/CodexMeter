@@ -1,5 +1,7 @@
 # CodexMeter Development Rules
 
+Wear OS 分支的 Home Assistant 扩展使用 `python -m unittest discover -s home-assistant` 验证。变更告警或监控时，检查过期、缺失值、重复预警和滚动重置。指标标签限于已验证的提供商和窗口，禁止包含账号、密钥和地址。
+
 ## 1. 文档定位与优先级
 
 本文是 `CodexMeter` 的开发规则索引与核心契约。开工前按需阅读：

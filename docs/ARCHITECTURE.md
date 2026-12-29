@@ -1,5 +1,7 @@
 # CodexMeter Architecture
 
+Wear OS 分支由手机向 Home Assistant 推送额度快照。手机负责预测，Home Assistant 验证快照、去重告警并可选输出本地指标。详见 [ADR-0006](adr/0006-home-assistant-metrics.md)。
+
 ## 1. 文档定位
 
 本文是 `CodexMeter` MVP 的可执行开发蓝图，用于固化 Android 架构、数据模型、认证链路、刷新链路、安全边界和后续扩展约束。

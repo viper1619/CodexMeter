@@ -1,0 +1,38 @@
+- id: codexmeter_depletion_risk
+  alias: CodexMeter • Early depletion
+  description: Warn once per allowance if the phone projects early depletion.
+  mode: queued
+  triggers:
+    - trigger: event
+      event_type: codexmeter_depletion_risk
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: "codexmeter_{{ trigger.event.data.name | slugify }}"
+        title: "{{ trigger.event.data.name }} may run out early"
+        message: >-
+          {% set reading = trigger.event.data %}
+          **{{ reading.remaining }}% left.** At this pace, you may run out on
+          {{ reading.depletion | timestamp_custom('%a, %b %-d at %-I:%M %p') }}.
+          The allowance resets on {{ reading.reset | timestamp_custom('%a, %b %-d at %-I:%M %p') }}.
+
+          [View usage](/codexmeter-usage/overview)
+
+- id: codexmeter_reset
+  alias: CodexMeter • Allowance restored
+  description: Replace the previous alert after a new window and a confirmed refill.
+  mode: queued
+  triggers:
+    - trigger: event
+      event_type: codexmeter_reset
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: "codexmeter_{{ trigger.event.data.name | slugify }}"
+        title: "{{ trigger.event.data.name }} has reset"
+        message: >-
+          {% set reading = trigger.event.data %}
+          **{{ reading.remaining }}% available.** The next reset is
+          {{ reading.reset | timestamp_custom('%a, %b %-d at %-I:%M %p') }}.
+
+          [View usage](/codexmeter-usage/overview)
