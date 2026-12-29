@@ -142,7 +142,8 @@ class AlertPolicy {
         val (threshold, level) = when {
             remainingPercent <= thresholds.limit -> thresholds.limit.toDouble() to AlertLevel.Limit
             remainingPercent <= thresholds.warning -> thresholds.warning.toDouble() to AlertLevel.Warning
-            thresholds.critical != null && remainingPercent <= thresholds.caution -> thresholds.caution.toDouble() to AlertLevel.Caution
+            thresholds.critical != null && remainingPercent <= thresholds.caution ->
+                thresholds.caution.toDouble() to AlertLevel.Caution
             else -> return null
         }
         val key = AlertDedupeKey(
@@ -179,7 +180,8 @@ class AlertPolicy {
             critical != null && remainingPercent in 1..critical -> critical.toDouble() to AlertLevel.Warning
             remainingPercent <= thresholds.limit -> thresholds.limit.toDouble() to AlertLevel.Limit
             remainingPercent <= thresholds.warning -> thresholds.warning.toDouble() to AlertLevel.Warning
-            thresholds.critical != null && remainingPercent <= thresholds.caution -> thresholds.caution.toDouble() to AlertLevel.Caution
+            thresholds.critical != null && remainingPercent <= thresholds.caution ->
+                thresholds.caution.toDouble() to AlertLevel.Caution
             else -> return null
         }
         val key = AlertDedupeKey(

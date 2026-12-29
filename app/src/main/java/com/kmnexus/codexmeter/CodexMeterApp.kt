@@ -62,112 +62,112 @@ class CodexMeterApp :
     override val workManagerConfiguration: Configuration =
         Configuration.Builder().build()
 
-    val meterFeed get() = appContainer.meterFeed
+    val meterFeed get() = appContainer.quota.meterFeed
 
     override val refreshCoordinator: RefreshCoordinator
-        get() = appContainer.refreshCoordinator
+        get() = appContainer.refresh.refreshCoordinator
 
     override val exchangeRateRefresher: ExchangeRateRefresher
-        get() = appContainer.exchangeRateRefresher
+        get() = appContainer.refresh.exchangeRateRefresher
 
     val accountListUseCase: AccountListUseCase
-        get() = appContainer.accountListUseCase
+        get() = appContainer.accounts.accountListUseCase
 
     val accountDeleteUseCase: AccountDeleteUseCase
-        get() = appContainer.accountDeleteUseCase
+        get() = appContainer.accounts.accountDeleteUseCase
 
     val defaultAccountSelectUseCase: DefaultAccountSelectUseCase
-        get() = appContainer.defaultAccountSelectUseCase
+        get() = appContainer.accounts.defaultAccountSelectUseCase
 
     val accountRenameUseCase: AccountRenameUseCase
-        get() = appContainer.accountRenameUseCase
+        get() = appContainer.accounts.accountRenameUseCase
 
     val accountRefreshAllUseCase: com.kmnexus.codexmeter.ui.account.AccountRefreshAllUseCase
         get() = appContainer.accountRefreshAllUseCase
 
     val accountQuotaAlertEvaluationRequester: AccountQuotaAlertEvaluationRequester
-        get() = appContainer.accountQuotaAlertEvaluationRequester
+        get() = appContainer.accounts.accountQuotaAlertEvaluationRequester
 
     val homeCurrentQuotaStateLoader: HomeCurrentQuotaStateLoader
-        get() = appContainer.homeCurrentQuotaStateLoader
+        get() = appContainer.quota.homeCurrentQuotaStateLoader
 
     val homeRefreshUseCase: HomeRefreshUseCase
-        get() = appContainer.homeRefreshUseCase
+        get() = appContainer.quota.homeRefreshUseCase
 
     val deviceCodeLoginController: DeviceCodeLoginController
-        get() = appContainer.deviceCodeLoginController
+        get() = appContainer.login.deviceCodeLoginController
 
     val deviceCodeLoginControllers: Map<ProviderId, DeviceCodeLoginController>
-        get() = appContainer.deviceCodeLoginControllers
+        get() = appContainer.login.deviceCodeLoginControllers
 
     val deviceCodeLoginNotifiers: Map<ProviderId, DeviceCodeLoginNotifier>
-        get() = appContainer.deviceCodeLoginNotifiers
+        get() = appContainer.login.deviceCodeLoginNotifiers
 
     val deviceCodeLoginNotifier: DeviceCodeLoginNotifier
-        get() = appContainer.deviceCodeLoginNotifier
+        get() = appContainer.login.deviceCodeLoginNotifier
 
     val retentionPreferenceStore: RetentionPreferenceStore
-        get() = appContainer.retentionPreferences
+        get() = appContainer.settings.retentionPreferences
 
     val notificationPreferenceStore: NotificationPreferenceStore
-        get() = appContainer.notificationPreferences
+        get() = appContainer.settings.notificationPreferences
 
     val primaryQuotaWindowPreferenceStore: PrimaryQuotaWindowPreferenceStore
-        get() = appContainer.primaryQuotaWindowPreferences
+        get() = appContainer.settings.primaryQuotaWindowPreferences
 
     val quotaHistoryClearUseCase: QuotaHistoryClearUseCase
-        get() = appContainer.quotaHistoryClearUseCase
+        get() = appContainer.quota.quotaHistoryClearUseCase
 
     val homeTrendHistoryLoader: HomeTrendHistoryLoader
-        get() = appContainer.homeTrendHistoryLoader
+        get() = appContainer.quota.homeTrendHistoryLoader
 
     val backgroundRefreshStatusReader: SettingsBackgroundRefreshStatusReader
-        get() = appContainer.backgroundRefreshStatusReader
+        get() = appContainer.refresh.backgroundRefreshStatusReader
 
     val settingsDiagnosticsReader: SettingsDiagnosticsReader
-        get() = appContainer.settingsDiagnosticsReader
+        get() = appContainer.maintenance.settingsDiagnosticsReader
 
     val appUpdateChecker: AppUpdateCheckUseCase
-        get() = appContainer.appUpdateChecker
+        get() = appContainer.maintenance.appUpdateChecker
 
     val appUpdateDownloader: AppUpdateDownloadUseCase
-        get() = appContainer.appUpdateDownloader
+        get() = appContainer.maintenance.appUpdateDownloader
 
     override val appUpdateCheck: AppUpdateCheckUseCase
-        get() = appContainer.appUpdateChecker
+        get() = appContainer.maintenance.appUpdateChecker
 
     override val updatePreferenceStore: UpdatePreferenceStore
-        get() = appContainer.updatePreferenceStore
+        get() = appContainer.maintenance.updatePreferenceStore
 
     override val appUpdateNotifier: AppUpdateNotifier
-        get() = appContainer.appUpdateNotifier
+        get() = appContainer.maintenance.appUpdateNotifier
 
     override val currentVersionName: String
         get() = BuildConfig.VERSION_NAME
 
     val widgetQuotaStateLoader: WidgetQuotaStateLoader
-        get() = appContainer.widgetQuotaStateLoader
+        get() = appContainer.quota.widgetQuotaStateLoader
 
     val apiKeyLoginUseCase: SessionLoginUseCase
-        get() = appContainer.apiKeyLoginUseCase
+        get() = appContainer.login.apiKeyLoginUseCase
 
     val currencyPreferenceReader: CurrencyPreferenceReader
-        get() = appContainer.currencyPreferences
+        get() = appContainer.refresh.currencyPreferences
 
     val currencyPreferenceStore: CurrencyPreferenceStore
-        get() = appContainer.currencyPreferences
+        get() = appContainer.refresh.currencyPreferences
 
     val exchangeRateReader: ExchangeRateReader
-        get() = appContainer.exchangeRateRepository
+        get() = appContainer.refresh.exchangeRateRepository
 
     val notificationWindowChoicesLoader: NotificationWindowChoicesLoader
-        get() = appContainer.notificationWindowChoicesLoader
+        get() = appContainer.settings.notificationWindowChoicesLoader
 
     val appearancePreferenceStore: AppearancePreferenceStore
-        get() = appContainer.appearancePreferences
+        get() = appContainer.settings.appearancePreferences
 
     val initialThemeMode: ThemeMode
-        get() = appContainer.initialThemeMode
+        get() = appContainer.settings.initialThemeMode
 
     internal val debugFixtureBridge: com.kmnexus.codexmeter.app.DebugFixtureBridge?
         get() = appContainer.debugFixtureBridge
@@ -175,19 +175,19 @@ class CodexMeterApp :
     override fun onCreate() {
         super.onCreate()
         AppLocaleController.ensureFollowsSystemLocale(this)
-        appContainer.startupMaintenance.start(applicationScope)
+        appContainer.maintenance.startupMaintenance.start(applicationScope)
         val scheduler = RefreshWorkScheduler.from(this)
         registerRefreshWork(scheduler)
         applicationScope.launch {
             val minutes = runCatching {
-                appContainer.notificationPreferences.notificationPreferences().backgroundRefreshIntervalMinutes
+                appContainer.settings.notificationPreferences.notificationPreferences().backgroundRefreshIntervalMinutes
             }.getOrDefault(DEFAULT_REFRESH_INTERVAL_MINUTES)
             scheduler.applyIntervalMinutes(minutes)
         }
         val updateScheduler = UpdateCheckWorkScheduler.from(this)
         applicationScope.launch {
             val autoCheck = runCatching {
-                appContainer.updatePreferenceStore.preferences().autoCheckEnabled
+                appContainer.maintenance.updatePreferenceStore.preferences().autoCheckEnabled
             }.getOrDefault(true)
             updateScheduler.setAutoCheckEnabled(autoCheck)
         }

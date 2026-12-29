@@ -6,6 +6,7 @@ import com.kmnexus.codexmeter.domain.model.ProviderId
 import com.kmnexus.codexmeter.domain.model.QuotaWindowId
 import com.kmnexus.codexmeter.domain.model.SnapshotId
 import com.kmnexus.codexmeter.domain.quota.Credits
+import com.kmnexus.codexmeter.domain.quota.WEEK_SECONDS
 import com.kmnexus.codexmeter.domain.quota.QuotaSnapshot
 import com.kmnexus.codexmeter.domain.quota.QuotaSnapshotSource
 import com.kmnexus.codexmeter.domain.quota.QuotaWindow
@@ -38,14 +39,14 @@ class CodexUsageMapper {
                 toQuotaWindow(
                     windowId = QuotaWindowId(FIVE_HOUR_WINDOW_ID),
                     titleKey = FIVE_HOUR_TITLE_KEY,
-                    providerWindow = dto.rateLimit?.primaryWindow?.takeUnless { it.limitWindowSeconds == 604800 },
+                    providerWindow = dto.rateLimit?.primaryWindow?.takeUnless { it.limitWindowSeconds == WEEK_SECONDS },
                     decodeFailed = dto.rateLimit?.primaryWindowDecodeFailed == true,
                 ),
                 toQuotaWindow(
                     windowId = QuotaWindowId(WEEKLY_WINDOW_ID),
                     titleKey = WEEKLY_TITLE_KEY,
                     providerWindow = dto.rateLimit?.secondaryWindow
-                        ?: dto.rateLimit?.primaryWindow?.takeIf { it.limitWindowSeconds == 604800 },
+                        ?: dto.rateLimit?.primaryWindow?.takeIf { it.limitWindowSeconds == WEEK_SECONDS },
                     decodeFailed = dto.rateLimit?.secondaryWindowDecodeFailed == true,
                 ),
             ),

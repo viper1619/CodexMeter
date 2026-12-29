@@ -6,7 +6,9 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.WearableListenerService
 import com.kmnexus.codexmeter.domain.refresh.RefreshTrigger
 import dev.viper.meter.shared.REFRESH_PATH
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class WatchRefreshService : WearableListenerService() {
     override fun onRequest(nodeId: String, path: String, request: ByteArray): Task<ByteArray> {

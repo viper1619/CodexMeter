@@ -7,6 +7,9 @@ import com.kmnexus.codexmeter.domain.model.QuotaWindowId
 import com.kmnexus.codexmeter.domain.model.SnapshotId
 import java.time.Instant
 
+internal const val WEEK_SECONDS = 604_800
+internal const val FIVE_HOUR_SECONDS = 18_000
+
 enum class QuotaWindowAvailability {
     Available,
     Depleted,

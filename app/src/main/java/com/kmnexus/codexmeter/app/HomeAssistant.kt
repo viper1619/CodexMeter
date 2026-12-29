@@ -1,6 +1,7 @@
 package com.kmnexus.codexmeter.app
 
 import android.content.Context
+import com.kmnexus.codexmeter.core.network.PairingProtocol
 import com.kmnexus.codexmeter.data.secure.AesGcmPayloadCipher
 import com.kmnexus.codexmeter.data.secure.AndroidKeystoreSecretKeyProvider
 import dev.viper.meter.shared.Reading
@@ -15,10 +16,27 @@ import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import org.json.JSONArray
 import org.json.JSONObject
+
+private const val HOME_ASSISTANT_PORT = 38_472
+private const val RESPONSE_TIMEOUT_MS = 5_000
+private const val PUSH_RETRY_MS = 300_000L
+private const val ACK_BYTES = 2 + PairingProtocol.TAG_BITS / Byte.SIZE_BITS
 
 enum class PushStatus { Off, Connecting, Connected, Unreachable, PairAgain }
 
@@ -38,7 +56,10 @@ class HomeAssistant(context: Context, scope: CoroutineScope, readings: Flow<List
                 }
                 val target = try {
                     val bytes = Base64.getDecoder().decode(config)
-                    val raw = storage.decrypt(bytes.copyOfRange(12, bytes.size), bytes.copyOfRange(0, 12))
+                    val raw = storage.decrypt(
+                        bytes.copyOfRange(PairingProtocol.NONCE_BYTES, bytes.size),
+                        bytes.copyOfRange(0, PairingProtocol.NONCE_BYTES),
+                    )
                     Destination(raw.decodeToString())
                 } catch (_: Exception) {
                     state.value = PushStatus.PairAgain
@@ -55,7 +76,7 @@ class HomeAssistant(context: Context, scope: CoroutineScope, readings: Flow<List
                         throw cancelled
                     } catch (_: Exception) {
                         state.value = PushStatus.Unreachable
-                        delay(300000)
+                        delay(PUSH_RETRY_MS)
                     }
                 }
             }
@@ -89,7 +110,7 @@ internal class Destination(code: String) {
     private val address: InetAddress
 
     init {
-        require(host.matches(Regex("[0-9.]{7,15}")) && key.encoded.size == 32)
+        require(host.matches(Regex("[0-9.]{7,15}")) && key.encoded.size == PairingProtocol.KEY_BYTES)
         address = InetAddress.getByName(host)
         require(address.hostAddress == host && address.isSiteLocalAddress)
     }
@@ -110,10 +131,10 @@ internal class Destination(code: String) {
                 .put("risk", row.atRisk(now)))
         }
         Socket().use { socket ->
-            socket.connect(InetSocketAddress(address, 38472), 4000)
-            socket.soTimeout = 5000
+            socket.connect(InetSocketAddress(address, HOME_ASSISTANT_PORT), PairingProtocol.CONNECT_TIMEOUT_MS)
+            socket.soTimeout = RESPONSE_TIMEOUT_MS
             val input = DataInputStream(socket.getInputStream())
-            val challenge = ByteArray(32).also(input::readFully)
+            val challenge = ByteArray(PairingProtocol.CHALLENGE_BYTES).also(input::readFully)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key)
             cipher.updateAAD(challenge)
@@ -121,10 +142,10 @@ internal class Destination(code: String) {
             val output = DataOutputStream(socket.getOutputStream())
             output.writeInt(packet.size)
             output.write(packet)
-            val iv = ByteArray(12).also(input::readFully)
-            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
+            val iv = ByteArray(PairingProtocol.NONCE_BYTES).also(input::readFully)
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(PairingProtocol.TAG_BITS, iv))
             cipher.updateAAD(challenge)
-            val ack = ByteArray(18).also(input::readFully)
+            val ack = ByteArray(ACK_BYTES).also(input::readFully)
             require(cipher.doFinal(ack).decodeToString() == "OK")
         }
     }

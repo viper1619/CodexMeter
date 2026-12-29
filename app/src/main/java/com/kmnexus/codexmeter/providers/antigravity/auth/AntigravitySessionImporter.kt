@@ -40,7 +40,12 @@ class AntigravitySessionImporter(
         Result.failure(IllegalStateException("Check the pairing code, PC companion and Wi-Fi connection."))
     }
 
-    override suspend fun importFromOAuthPkce(code: String, verifier: String, redirectUri: String, account: ProviderAccount) =
+    override suspend fun importFromOAuthPkce(
+        code: String,
+        verifier: String,
+        redirectUri: String,
+        account: ProviderAccount,
+    ) =
         Result.failure<ValidatedSessionImport>(UnsupportedOperationException("Use PC pairing"))
 
     override suspend fun importFromCookie(cookieJson: String, account: ProviderAccount) =

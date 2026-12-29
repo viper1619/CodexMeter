@@ -64,6 +64,7 @@ import com.kmnexus.codexmeter.notification.AccountErrorPolicy
 import com.kmnexus.codexmeter.notification.CurrentQuotaNotificationPublisher
 import com.kmnexus.codexmeter.notification.NotificationAccountTargetResolver
 import com.kmnexus.codexmeter.notification.NotificationTargetBoundary
+import com.kmnexus.codexmeter.notification.ProviderAlerts
 import com.kmnexus.codexmeter.notification.NotificationPreferenceAlertThresholdsReader
 import com.kmnexus.codexmeter.notification.NotificationPreferenceQuotaAlertWindowReader
 import com.kmnexus.codexmeter.providers.SessionImportRouter
@@ -163,55 +164,79 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 
-class AppContainer private constructor(
-    val meterFeed: MeterFeed,
-    val refreshCoordinator: RefreshCoordinator,
+internal class AccountServices(
     val accountListUseCase: AccountListUseCase,
     val accountDeleteUseCase: AccountDeleteUseCase,
     val defaultAccountSelectUseCase: DefaultAccountSelectUseCase,
     val accountRenameUseCase: AccountRenameUseCase,
     val accountQuotaAlertEvaluationRequester: AccountQuotaAlertEvaluationRequester,
+    val currentAccountStore: CurrentQuotaRefreshAccountStore,
+)
+
+internal class QuotaServices(
+    val meterFeed: MeterFeed,
     val homeCurrentQuotaStateLoader: HomeCurrentQuotaStateLoader,
     val homeRefreshUseCase: HomeRefreshUseCase,
+    val homeTrendHistoryLoader: HomeTrendHistoryLoader,
+    val widgetQuotaStateLoader: WidgetQuotaStateLoader,
+    val quotaHistoryClearUseCase: QuotaHistoryClearUseCase,
+)
+
+internal class LoginServices(
     val deviceCodeLoginController: DeviceCodeLoginController,
     val deviceCodeLoginControllers: Map<ProviderId, DeviceCodeLoginController>,
     val deviceCodeLoginNotifiers: Map<ProviderId, DeviceCodeLoginNotifier>,
     val deviceCodeLoginNotifier: DeviceCodeLoginNotifier,
+    val apiKeyLoginUseCase: SessionLoginUseCase,
+)
+
+internal class SettingsServices(
     val retentionPreferences: RetentionPreferences,
     val notificationPreferences: NotificationPreferenceStore,
     val primaryQuotaWindowPreferences: PrimaryQuotaWindowPreferenceStore,
-    val quotaHistoryClearUseCase: QuotaHistoryClearUseCase,
-    val homeTrendHistoryLoader: HomeTrendHistoryLoader,
+    val appearancePreferences: AppearancePreferenceStore,
+    val initialThemeMode: ThemeMode,
+    val notificationWindowChoicesLoader: NotificationWindowChoicesLoader,
+)
+
+internal class RefreshServices(
+    val refreshCoordinator: RefreshCoordinator,
     val backgroundRefreshStatusReader: SettingsBackgroundRefreshStatusReader,
+    val exchangeRateRepository: ExchangeRateRepository,
+    val exchangeRateRefresher: ExchangeRateRefresher,
+    val currencyPreferences: CurrencyPreferencesDataStore,
+)
+
+internal class MaintenanceServices(
     val settingsDiagnosticsReader: SettingsDiagnosticsReader,
+    val startupMaintenance: StartupMaintenance,
     val appUpdateChecker: AppUpdateCheckUseCase,
     val appUpdateDownloader: AppUpdateDownloadUseCase,
     val updatePreferenceStore: UpdatePreferenceStore,
     val appUpdateNotifier: AppUpdateNotifier,
-    val widgetQuotaStateLoader: WidgetQuotaStateLoader,
-    val startupMaintenance: StartupMaintenance,
-    val apiKeyLoginUseCase: SessionLoginUseCase,
-    val appearancePreferences: AppearancePreferenceStore,
-    val initialThemeMode: ThemeMode,
-    val currencyPreferences: CurrencyPreferencesDataStore,
-    val exchangeRateRepository: ExchangeRateRepository,
-    private val currentAccountStore: CurrentQuotaRefreshAccountStore,
-    val exchangeRateRefresher: ExchangeRateRefresher,
-    val notificationWindowChoicesLoader: NotificationWindowChoicesLoader,
+)
+
+class AppContainer private constructor(
+    internal val accounts: AccountServices,
+    internal val quota: QuotaServices,
+    internal val login: LoginServices,
+    internal val settings: SettingsServices,
+    internal val refresh: RefreshServices,
+    internal val maintenance: MaintenanceServices,
 ) {
     internal var debugFixtureBridge: DebugFixtureBridge? = null
         private set
 
     suspend fun activeQuotaRefreshAccounts(): List<ProviderAccount> =
-        currentAccountStore.activeAccounts()
+        accounts.currentAccountStore.activeAccounts()
 
     val accountRefreshAllUseCase: AccountRefreshAllUseCase
         get() = AccountRefreshAllUseCase {
             MultiAccountRefreshRunner(
-                refreshCoordinator = refreshCoordinator,
-                exchangeRateRefresher = exchangeRateRefresher,
+                refreshCoordinator = refresh.refreshCoordinator,
+                exchangeRateRefresher = refresh.exchangeRateRefresher,
             ).refresh(
-                accounts = currentAccountStore.manuallyRefreshableAccounts(),
+                accounts = accounts.currentAccountStore.manuallyRefreshableAccounts(),
                 trigger = RefreshTrigger.Manual,
             )
         }
@@ -480,7 +505,7 @@ class AppContainer private constructor(
                         ),
                         CurrentQuotaNotificationPublisher(
                             notificationSink = AndroidNotificationSink(appContext),
-                            providerAlerts = com.kmnexus.codexmeter.notification.ProviderAlerts(appContext, database.quotaSnapshotDao()),
+                            providerAlerts = ProviderAlerts(appContext, database.quotaSnapshotDao()),
                             alertStateStore = RoomNotificationAlertStateStore(database.alertStateDao()),
                             optionsReader = AndroidNotificationRequestOptionsReader(
                                 context = appContext,
@@ -869,80 +894,92 @@ class AppContainer private constructor(
             )
 
             return AppContainer(
-                meterFeed = MeterFeed(appContext, database.quotaSnapshotDao()),
-                refreshCoordinator = refreshCoordinator,
-                accountListUseCase = accountListRepository,
-                accountDeleteUseCase = RepublishingAccountDeleteUseCase(
-                    delegate = AccountDeleteUseCase { providerId, localAccountId ->
-                        accountDeletionRepository.deleteAccount(
-                            providerId = providerId,
-                            localAccountId = localAccountId,
-                        )
-                    },
-                    currentQuotaStateLoader = currentQuotaStateRepository,
-                    currentQuotaStatePublisher = currentQuotaStatePublisher,
-                    stateGuard = sharedStateGuard,
+                accounts = AccountServices(
+                    accountListUseCase = accountListRepository,
+                    accountDeleteUseCase = RepublishingAccountDeleteUseCase(
+                        delegate = AccountDeleteUseCase { providerId, localAccountId ->
+                            accountDeletionRepository.deleteAccount(
+                                providerId = providerId,
+                                localAccountId = localAccountId,
+                            )
+                        },
+                        currentQuotaStateLoader = currentQuotaStateRepository,
+                        currentQuotaStatePublisher = currentQuotaStatePublisher,
+                        stateGuard = sharedStateGuard,
+                    ),
+                    defaultAccountSelectUseCase = accountMutationRepository,
+                    accountRenameUseCase = accountMutationRepository,
+                    accountQuotaAlertEvaluationRequester = ImmediateAccountQuotaAlertEvaluationRequester(
+                        loadAccountState = currentQuotaStateRepository::loadAccountState,
+                        perAccountEffectsPublisher = notificationOnlyPublisher,
+                        currentQuotaStatePublisher = currentQuotaStatePublisher,
+                        stateGuard = sharedStateGuard,
+                    ),
+                    currentAccountStore = currentQuotaRefreshAccountStore,
                 ),
-                defaultAccountSelectUseCase = accountMutationRepository,
-                accountRenameUseCase = accountMutationRepository,
-                accountQuotaAlertEvaluationRequester = ImmediateAccountQuotaAlertEvaluationRequester(
-                    loadAccountState = currentQuotaStateRepository::loadAccountState,
-                    perAccountEffectsPublisher = notificationOnlyPublisher,
-                    currentQuotaStatePublisher = currentQuotaStatePublisher,
-                    stateGuard = sharedStateGuard,
+                quota = QuotaServices(
+                    meterFeed = MeterFeed(appContext, database.quotaSnapshotDao()),
+                    homeCurrentQuotaStateLoader = currentQuotaStateRepository,
+                    homeRefreshUseCase = homeRefreshUseCase,
+                    homeTrendHistoryLoader = homeTrendHistoryRepository,
+                    widgetQuotaStateLoader = widgetQuotaStateRepository,
+                    quotaHistoryClearUseCase = RepublishingQuotaHistoryClearUseCase(
+                        delegate = quotaHistoryClearRepository,
+                        currentQuotaStateLoader = currentQuotaStateRepository,
+                        currentQuotaStatePublisher = currentQuotaStatePublisher,
+                        stateGuard = sharedStateGuard,
+                    ),
                 ),
-                homeCurrentQuotaStateLoader = currentQuotaStateRepository,
-                homeRefreshUseCase = homeRefreshUseCase,
-                deviceCodeLoginController = deviceCodeLoginController,
-                deviceCodeLoginControllers = mapOf(
-                    ProviderId("codex") to deviceCodeLoginController,
-                    ProviderId("grok") to grokDeviceCodeLoginController,
+                login = LoginServices(
+                    deviceCodeLoginController = deviceCodeLoginController,
+                    deviceCodeLoginControllers = mapOf(
+                        ProviderId("codex") to deviceCodeLoginController,
+                        ProviderId("grok") to grokDeviceCodeLoginController,
+                    ),
+                    deviceCodeLoginNotifiers = mapOf(
+                        ProviderId("codex") to deviceCodeLoginNotifier,
+                        ProviderId("grok") to grokDeviceCodeLoginNotifier,
+                    ),
+                    deviceCodeLoginNotifier = deviceCodeLoginNotifier,
+                    apiKeyLoginUseCase = sessionLoginUseCase,
                 ),
-                deviceCodeLoginNotifiers = mapOf(
-                    ProviderId("codex") to deviceCodeLoginNotifier,
-                    ProviderId("grok") to grokDeviceCodeLoginNotifier,
+                settings = SettingsServices(
+                    retentionPreferences = retentionPreferences,
+                    notificationPreferences = RepublishingNotificationPreferenceStore(
+                        delegate = notificationPreferences,
+                        currentQuotaStateLoader = currentQuotaStateRepository,
+                        currentQuotaStatePublisher = currentQuotaStatePublisher,
+                        perAccountEffectsPublisher = notificationOnlyPublisher,
+                        stateGuard = sharedStateGuard,
+                        notificationTargetBoundary = notificationTargetBoundary,
+                    ),
+                    primaryQuotaWindowPreferences = primaryQuotaWindowPreferences,
+                    appearancePreferences = appearancePreferences,
+                    initialThemeMode = initialThemeMode,
+                    notificationWindowChoicesLoader = DefaultNotificationWindowChoicesLoader(
+                        currentAccountReader = currentAccountReader,
+                        quotaSnapshotDao = database.quotaSnapshotDao(),
+                    ),
                 ),
-                deviceCodeLoginNotifier = deviceCodeLoginNotifier,
-                retentionPreferences = retentionPreferences,
-                notificationPreferences = RepublishingNotificationPreferenceStore(
-                    delegate = notificationPreferences,
-                    currentQuotaStateLoader = currentQuotaStateRepository,
-                    currentQuotaStatePublisher = currentQuotaStatePublisher,
-                    perAccountEffectsPublisher = notificationOnlyPublisher,
-                    stateGuard = sharedStateGuard,
-                    notificationTargetBoundary = notificationTargetBoundary,
+                refresh = RefreshServices(
+                    refreshCoordinator = refreshCoordinator,
+                    backgroundRefreshStatusReader = backgroundRefreshStatusRepository,
+                    exchangeRateRepository = exchangeRateRepository,
+                    exchangeRateRefresher = exchangeRateRefresher,
+                    currencyPreferences = currencyPreferences,
                 ),
-                primaryQuotaWindowPreferences = primaryQuotaWindowPreferences,
-                quotaHistoryClearUseCase = RepublishingQuotaHistoryClearUseCase(
-                    delegate = quotaHistoryClearRepository,
-                    currentQuotaStateLoader = currentQuotaStateRepository,
-                    currentQuotaStatePublisher = currentQuotaStatePublisher,
-                    stateGuard = sharedStateGuard,
-                ),
-                homeTrendHistoryLoader = homeTrendHistoryRepository,
-                backgroundRefreshStatusReader = backgroundRefreshStatusRepository,
-                settingsDiagnosticsReader = settingsDiagnosticsReader,
-                appUpdateChecker = GitHubReleaseAppUpdateChecker(httpClient),
-                appUpdateDownloader = AndroidAppUpdateDownloader(appContext),
-                updatePreferenceStore = updatePreferences,
-                appUpdateNotifier = appUpdateNotifier,
-                widgetQuotaStateLoader = widgetQuotaStateRepository,
-                startupMaintenance = StartupMaintenance(
-                    retentionPreferenceReader = retentionPreferences,
-                    retentionCleanup = retentionCleanupRepository,
-                    reporter = AndroidStartupMaintenanceReporter,
-                    clock = clock,
-                ),
-                apiKeyLoginUseCase = sessionLoginUseCase,
-                appearancePreferences = appearancePreferences,
-                initialThemeMode = initialThemeMode,
-                currencyPreferences = currencyPreferences,
-                exchangeRateRepository = exchangeRateRepository,
-                currentAccountStore = currentQuotaRefreshAccountStore,
-                exchangeRateRefresher = exchangeRateRefresher,
-                notificationWindowChoicesLoader = DefaultNotificationWindowChoicesLoader(
-                    currentAccountReader = currentAccountReader,
-                    quotaSnapshotDao = database.quotaSnapshotDao(),
+                maintenance = MaintenanceServices(
+                    settingsDiagnosticsReader = settingsDiagnosticsReader,
+                    startupMaintenance = StartupMaintenance(
+                        retentionPreferenceReader = retentionPreferences,
+                        retentionCleanup = retentionCleanupRepository,
+                        reporter = AndroidStartupMaintenanceReporter,
+                        clock = clock,
+                    ),
+                    appUpdateChecker = GitHubReleaseAppUpdateChecker(httpClient),
+                    appUpdateDownloader = AndroidAppUpdateDownloader(appContext),
+                    updatePreferenceStore = updatePreferences,
+                    appUpdateNotifier = appUpdateNotifier,
                 ),
             ).apply {
                 if (BuildConfig.DEBUG) {
