@@ -470,7 +470,7 @@ class UiGoldenScreenshotTest {
     @Test
     fun settings_defaultOverview() {
         forEachLocale { locale ->
-            golden("settings_overview", locale, heightDp = 2500) {
+            golden("settings_overview", locale, heightDp = if (locale == Locale.EN) 3450 else 3200) {
                 SettingsScreen(uiState = SettingsUiState())
             }
         }

@@ -358,8 +358,8 @@
     <string name="settings_diagnostics_copy">Copy diagnostics</string>
     <string name="settings_diagnostics_recheck">Recheck</string>
     <string name="settings_about_version_format">CodexMeter %1$s</string>
-    <string name="settings_about_data_source">Quota data comes from each provider\'s official APIs.</string>
-    <string name="settings_about_privacy">Login credentials are stored locally on this device. Apart from calling official provider APIs, CodexMeter does not include any remote-connection feature.</string>
+    <string name="settings_about_data_source">Quota readings come from provider APIs or the paired PC companion.</string>
+    <string name="settings_about_privacy">Sign-in credentials stay on the device where you signed in. Paired watches and Home Assistant receive quota readings and forecasts.</string>
     <string name="settings_about_repository_label">GitHub repository</string>
     <string name="settings_about_repository_content_description">Open GitHub repository</string>
     <string name="settings_update_title">App update</string>
@@ -396,6 +396,16 @@
     <string name="notification_channel_app_updates_description">Alerts when a newer version is available</string>
     <string name="notification_app_update_title">Update available</string>
     <string name="notification_app_update_body_format">Version %1$s is available. Tap to view.</string>
+    <string name="meter_ha_title">Home Assistant</string>
+    <string name="meter_ha_setup">Add CodexMeter in Home Assistant, then paste its pairing code to share quota and forecast data.</string>
+    <string name="meter_ha_sending">Sending readings…</string>
+    <string name="meter_ha_received">Home Assistant received the latest readings.</string>
+    <string name="meter_ha_unreachable">Check the pairing code and local network. Retrying automatically.</string>
+    <string name="meter_ha_repair">Disconnect and pair again.</string>
+    <string name="meter_ha_code">Home Assistant pairing code</string>
+    <string name="meter_ha_invalid">Check the address and key</string>
+    <string name="meter_ha_connect">Connect</string>
+    <string name="meter_ha_disconnect">Disconnect</string>
     <string name="meter_critical">Critical</string>
     <string name="meter_reset_title">Quota resets</string>
     <string name="meter_reset_description">Notify after a refresh confirms a new allowance period.</string>

@@ -205,12 +205,14 @@ fun SettingsRoute(
         onAboutRepositoryClick = {
             runCatching { context.startActivity(SettingsRepositoryLinkTarget.openIntent()) }
         },
-        onAppUpdateCheckClick = viewModel::checkForUpdates,
-        onAppUpdateDismiss = viewModel::dismissPendingUpdate,
-        onAppUpdateDownloadClick = viewModel::downloadPendingUpdate,
-        onAppUpdateAvailableClick = viewModel::showAvailableUpdateDialog,
-        onAppUpdateAutoCheckChanged = viewModel::setAutoCheckUpdates,
-        onAppUpdateNotifyChanged = viewModel::setNotifyOnUpdate,
+        updates = SettingsUpdateActions(
+            check = viewModel::checkForUpdates,
+            dismiss = viewModel::dismissPendingUpdate,
+            download = viewModel::downloadPendingUpdate,
+            showAvailable = viewModel::showAvailableUpdateDialog,
+            setAutoCheck = viewModel::setAutoCheckUpdates,
+            setNotify = viewModel::setNotifyOnUpdate,
+        ),
         showBatteryOptimizationHint = SettingsBatteryOptimizationGate.shouldOfferExemption(
             batteryOptimizationIgnored = batteryOptimizationIgnored,
             backgroundRefreshEnabled = uiState.refresh.backgroundRefreshEnabled,
@@ -258,12 +260,7 @@ fun SettingsScreen(
     onDiagnosticsCopyClick: () -> Unit = {},
     onDiagnosticsRecheckClick: () -> Unit = {},
     onAboutRepositoryClick: () -> Unit = {},
-    onAppUpdateCheckClick: () -> Unit = {},
-    onAppUpdateDismiss: () -> Unit = {},
-    onAppUpdateDownloadClick: () -> Unit = {},
-    onAppUpdateAvailableClick: () -> Unit = {},
-    onAppUpdateAutoCheckChanged: (Boolean) -> Unit = {},
-    onAppUpdateNotifyChanged: (Boolean) -> Unit = {},
+    updates: SettingsUpdateActions = SettingsUpdateActions(),
     showBatteryOptimizationHint: Boolean = false,
     onBatteryOptimizationClick: () -> Unit = {},
 ) {
@@ -280,18 +277,7 @@ fun SettingsScreen(
             appearance = uiState.appearance,
             onThemeModeSelected = onThemeModeSelected,
         )
-        SettingsSectionLabel(R.string.settings_group_persistent_notification)
-        PersistentNotificationCard(
-            persistentNotification = uiState.persistentNotification,
-            onEnabledChanged = onStatusNotificationChanged,
-            onAccountClick = { onChoiceDialogRequested(SettingsChoiceDialog.NotificationAccount) },
-            onWindowClick = { onChoiceDialogRequested(SettingsChoiceDialog.NotificationWindow) },
-        )
-        SettingsSectionLabel(R.string.settings_group_alerts)
-        AlertsCard(
-            alerts = uiState.alerts,
-            onAccountErrorsChanged = onAccountErrorsChanged,
-        )
+        NotificationSettings(uiState, onChoiceDialogRequested, onStatusNotificationChanged, onAccountErrorsChanged)
         SettingsSectionLabel(R.string.settings_group_refresh)
         RefreshCard(
             refresh = uiState.refresh,
@@ -312,13 +298,7 @@ fun SettingsScreen(
         DiagnosticsCard(uiState.diagnostics, onDiagnosticsToggle, onDiagnosticsCopyClick, onDiagnosticsRecheckClick)
         SettingsSectionLabel(R.string.settings_group_about)
         AboutCard(uiState.about, onAboutRepositoryClick)
-        AppUpdateCard(
-            update = uiState.update,
-            onCheckClick = onAppUpdateCheckClick,
-            onAvailableUpdateClick = onAppUpdateAvailableClick,
-            onAutoCheckChanged = onAppUpdateAutoCheckChanged,
-            onNotifyOnUpdateChanged = onAppUpdateNotifyChanged,
-        )
+        UpdateSettings(uiState, updates)
         Spacer(modifier = Modifier.height(CodexMeterSpacing.bottomNavigationClearance))
     }
 
@@ -337,12 +317,53 @@ fun SettingsScreen(
             onDismiss = onChoiceDialogDismiss,
         )
     }
+}
+
+@Composable
+private fun NotificationSettings(
+    uiState: SettingsUiState,
+    onChoiceDialogRequested: (SettingsChoiceDialog) -> Unit,
+    onStatusNotificationChanged: (Boolean) -> Unit,
+    onAccountErrorsChanged: (Boolean) -> Unit,
+) {
+    SettingsSectionLabel(R.string.settings_group_persistent_notification)
+    PersistentNotificationCard(
+        persistentNotification = uiState.persistentNotification,
+        onEnabledChanged = onStatusNotificationChanged,
+        onAccountClick = { onChoiceDialogRequested(SettingsChoiceDialog.NotificationAccount) },
+        onWindowClick = { onChoiceDialogRequested(SettingsChoiceDialog.NotificationWindow) },
+    )
+    SettingsSectionLabel(R.string.settings_group_alerts)
+    AlertsCard(
+        alerts = uiState.alerts,
+        onAccountErrorsChanged = onAccountErrorsChanged,
+    )
+}
+
+class SettingsUpdateActions(
+    val check: () -> Unit = {},
+    val dismiss: () -> Unit = {},
+    val download: () -> Unit = {},
+    val showAvailable: () -> Unit = {},
+    val setAutoCheck: (Boolean) -> Unit = {},
+    val setNotify: (Boolean) -> Unit = {},
+)
+
+@Composable
+private fun UpdateSettings(uiState: SettingsUiState, actions: SettingsUpdateActions) {
+    AppUpdateCard(
+        update = uiState.update,
+        onCheckClick = actions.check,
+        onAvailableUpdateClick = actions.showAvailable,
+        onAutoCheckChanged = actions.setAutoCheck,
+        onNotifyOnUpdateChanged = actions.setNotify,
+    )
     uiState.update.pendingUpdate?.let { update ->
         AppUpdateAvailableDialog(
             versionName = update.versionName,
             releaseNotes = update.releaseNotes,
-            onDownloadClick = onAppUpdateDownloadClick,
-            onDismiss = onAppUpdateDismiss,
+            onDownloadClick = actions.download,
+            onDismiss = actions.dismiss,
         )
     }
 }

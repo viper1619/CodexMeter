@@ -28,9 +28,10 @@ class SettingsAboutCopyTest {
         val privacy = context.getString(R.string.settings_about_privacy)
 
         assertEquals("CodexMeter 0.1.0", version)
-        assertEquals("Quota data comes from each provider's official APIs.", dataSource)
+        assertEquals("Quota readings come from provider APIs or the paired PC companion.", dataSource)
         assertEquals(
-            "Login credentials are stored locally on this device. Apart from calling official provider APIs, CodexMeter does not include any remote-connection feature.",
+            "Sign-in credentials stay on the device where you signed in. " +
+                "Paired watches and Home Assistant receive quota readings and forecasts.",
             privacy,
         )
         assertFalse(dataSource.contains("OpenAI", ignoreCase = true))
@@ -60,9 +61,9 @@ class SettingsAboutCopyTest {
         val privacy = context.getString(R.string.settings_about_privacy)
 
         assertEquals("CodexMeter 0.1.0", version)
-        assertEquals("额度数据来自各供应商官方 API。", dataSource)
+        assertEquals("额度数据来自供应商 API 或已配对的电脑端应用。", dataSource)
         assertEquals(
-            "登录凭据仅存储在本设备本地。除访问各供应商官方 API 外，CodexMeter 不包含任何远程连接功能。",
+            "登录凭据保存在登录设备本地。已配对的手表和 Home Assistant 会收到额度数据和预测。",
             privacy,
         )
         assertFalse(dataSource.contains("OpenAI", ignoreCase = true))

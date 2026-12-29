@@ -1,12 +1,18 @@
 package com.kmnexus.codexmeter.ui.settings
 
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.kmnexus.codexmeter.R
 import com.kmnexus.codexmeter.notification.AlertThresholds
 import com.kmnexus.codexmeter.notification.ProviderAlerts
 import com.kmnexus.codexmeter.ui.theme.CodexMeterTheme
+
+private const val MAX_PERCENT = 100f
 
 @Composable
 internal fun ProviderAlertControls() {
@@ -23,7 +29,7 @@ internal fun ProviderAlertControls() {
         val critical = requireNotNull(values.critical)
         Text(name)
         ThresholdSlider(R.string.settings_threshold_caution, values.caution,
-            (values.warning + 2f)..100f, CodexMeterTheme.colors.warning) { update(values.copy(caution = it)) }
+            (values.warning + 2f)..MAX_PERCENT, CodexMeterTheme.colors.warning) { update(values.copy(caution = it)) }
         ThresholdSlider(R.string.settings_threshold_warning, values.warning,
             (critical + 2f)..(values.caution - 2f), CodexMeterTheme.colors.danger) { update(values.copy(warning = it)) }
         ThresholdSlider(R.string.meter_critical, critical,

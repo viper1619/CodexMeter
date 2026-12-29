@@ -358,8 +358,8 @@
     <string name="settings_diagnostics_copy">复制诊断</string>
     <string name="settings_diagnostics_recheck">重新检测</string>
     <string name="settings_about_version_format">CodexMeter %1$s</string>
-    <string name="settings_about_data_source">额度数据来自各供应商官方 API。</string>
-    <string name="settings_about_privacy">登录凭据仅存储在本设备本地。除访问各供应商官方 API 外，CodexMeter 不包含任何远程连接功能。</string>
+    <string name="settings_about_data_source">额度数据来自供应商 API 或已配对的电脑端应用。</string>
+    <string name="settings_about_privacy">登录凭据保存在登录设备本地。已配对的手表和 Home Assistant 会收到额度数据和预测。</string>
     <string name="settings_about_repository_label">GitHub 仓库</string>
     <string name="settings_about_repository_content_description">打开 GitHub 仓库</string>
     <string name="settings_update_title">应用更新</string>
@@ -396,6 +396,16 @@
     <string name="notification_channel_app_updates_description">有新版本时提醒</string>
     <string name="notification_app_update_title">发现新版本</string>
     <string name="notification_app_update_body_format">新版本 %1$s 可用，点按查看。</string>
+    <string name="meter_ha_title">Home Assistant</string>
+    <string name="meter_ha_setup">在 Home Assistant 中添加 CodexMeter，然后粘贴配对码以共享额度和预测数据。</string>
+    <string name="meter_ha_sending">正在发送额度数据…</string>
+    <string name="meter_ha_received">Home Assistant 已收到最新额度数据。</string>
+    <string name="meter_ha_unreachable">请检查配对码和局域网连接。应用将自动重试。</string>
+    <string name="meter_ha_repair">请断开连接后重新配对。</string>
+    <string name="meter_ha_code">Home Assistant 配对码</string>
+    <string name="meter_ha_invalid">请检查地址和密钥</string>
+    <string name="meter_ha_connect">连接</string>
+    <string name="meter_ha_disconnect">断开连接</string>
     <string name="meter_critical">紧急</string>
     <string name="meter_reset_title">额度重置</string>
     <string name="meter_reset_description">刷新确认新额度周期后通知。</string>
